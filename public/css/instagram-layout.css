@@ -153,6 +153,7 @@ body.social-app { font-size: 14px; }
   body.social-app:not(:has(#main:is(.entry-open,.signup-open))) .top-actions .account-button:hover { background: var(--surface-field); transform: none; }
   body.social-app:not(:has(#main:is(.entry-open,.signup-open))) .top-actions .account-button.is-profile-only { display: flex; width: 100%; max-width: none; border-radius: 9px; }
   body.social-app:not(:has(#main:is(.entry-open,.signup-open))) .top-actions .account-avatar { width: 34px; height: 34px; }
+  body.social-app:not(:has(#main:is(.entry-open,.signup-open))) .top-actions .notification-button { display: none; }
 
   #main.app-layout:not(.entry-open):not(.signup-open) {
     display: grid;
@@ -199,6 +200,8 @@ body.social-app { font-size: 14px; }
   #main .rail-nav button:hover { background: var(--surface-field); transform: none; }
   #main .rail-nav .heroicon { width: 24px; height: 24px; }
   #main .rail-create { display: flex; }
+  #main .rail-notifications { display: flex; position: relative; }
+  #main .rail-notifications .notification-badge { position: static; margin-left: auto; }
 
   #main.settings-open .right-rail { visibility: visible; pointer-events: auto; }
   #main.messages-open .messages-page { height: calc(100dvh - 56px); min-height: 500px; }

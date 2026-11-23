@@ -7,6 +7,7 @@ import { createMediaClient, prepareImageUpload, revealImage } from "../public/js
 import { profileUsername } from "../public/js/shared.js";
 import { QipiAuth } from "../public/auth.js";
 import { createPwaController } from "../public/js/pwa.js";
+import { createTripCard } from "../public/js/trip-card.js";
 
 function routerFor(path) {
   const location = new URL(path, "https://qipi.example");
@@ -17,6 +18,23 @@ function routerFor(path) {
   };
   return { location, state, router: createRouter(state, { location, history }) };
 }
+
+test("story posts show the written caption before the photo without repeating its title", () => {
+  const render = createTripCard({
+    state: { savedTrips: [], pendingLikes: new Set(), hostKeys: {}, me: null, requestKeys: {} },
+    t: (key) => key,
+    label: (value) => value || "",
+    dateParts: () => ({ day: "1", month: "Jan" }),
+    dateLabel: () => "Today",
+    routeFor: () => null,
+    avatarContents: () => "VS",
+    appMediaUrl: (path) => `/media/${path}`
+  });
+  const html = render({ id: "post-1", kind: "story", hostName: "Vireak", title: "A quiet day in Kampot", notes: "A quiet day in Kampot", destination: "Kampot", date: "2026-11-23", mediaPath: "photo.webp", likesCount: 0, commentsCount: 0 });
+  assert.ok(html.indexOf("post-copy") < html.indexOf("post-media "));
+  assert.match(html, /post-note[^>]*>A quiet day in Kampot<\/p>/);
+  assert.doesNotMatch(html, /class="post-title"/);
+});
 
 test("page refresh routing preserves named pages without stale profile queries", () => {
   for (const page of ["feed", "settings", "saved", "trips", "explore", "signup"]) {
@@ -191,7 +209,7 @@ test("service worker waits for an update choice and reports download progress", 
     waitUntil: (promise) => { activationMessage = promise; }
   });
   await activationMessage;
-  assert.equal(cachedName, "qipi-static-v15");
+  assert.equal(cachedName, "qipi-static-v16");
   assert.ok(cachedAssets.includes("/offline.js"));
   assert.equal(progress.at(-1).percent, 100);
   assert.equal(progress.at(-1).completed, cachedAssets.length);

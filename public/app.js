@@ -1189,22 +1189,22 @@ async function createComment(tripId, body, parentCommentId = "") {
 
 function openCreate(selectedRoute = "") {
   showDialog("create-dialog", `
-    <p class="dialog-kicker">QIPI / POST</p><h2 id="create-dialog-title">Share your travels</h2>
-    <form id="create-form"><div class="form-grid">
-      <div class="field span-2"><label for="post-kind">What are you sharing?</label><select id="post-kind" name="kind"><option value="story">Travel story</option><option value="trip">Trip others can join</option></select></div>
-      <div class="field"><label for="host-name">${esc(t("yourName"))}</label><input id="host-name" name="hostName" maxlength="40" minlength="2" required value="${esc(displayName() || localStorage.getItem("qipi:nickname") || "")}" /></div>
-      <div class="field"><label for="trip-title">Title</label><input id="trip-title" name="title" maxlength="80" minlength="5" required /></div>
-      <div class="field span-2"><label for="post-destination">Destination</label><input id="post-destination" name="destination" maxlength="120" minlength="2" placeholder="Anywhere you've explored or plan to go" required value="${esc(label(routeFor(selectedRoute)?.title))}" /></div>
-      <div class="field span-2"><label for="trip-notes">Caption</label><textarea id="trip-notes" name="notes" maxlength="500" placeholder="Tell people about this place or your plan"></textarea></div>
-      <div class="field span-2"><label for="trip-image">Photo</label><input id="trip-image" type="file" accept="image/jpeg,image/png,image/webp" /><small>${esc(t("imageUploadHint"))}</small><div id="trip-image-preview" class="trip-image-preview" hidden></div></div>
-    </div><fieldset id="trip-only-fields" class="form-grid" disabled hidden><legend>Trip details</legend>
+    <form id="create-form" class="create-post-form"><header class="create-post-header"><h2 id="create-dialog-title">New post</h2><button class="button button-primary create-post-submit" type="submit">Share</button></header>
+      <div class="create-post-body"><div class="create-post-author"><span class="post-avatar">${avatarContents(displayName() || "Q", auth.user?.user_metadata?.avatar_path || "")}</span><div><strong>${esc(displayName() || localStorage.getItem("qipi:nickname") || "Qipi traveler")}</strong><span>Share a travel moment</span></div></div>
+      <div class="create-post-options"><div class="create-post-kind">${icon("clipboard-list")}<select id="post-kind" name="kind" aria-label="Post type"><option value="story">Travel story</option><option value="trip">Trip others can join</option></select></div><button type="button" class="create-post-location-button" data-action="focus-post-location">${icon("map-pin")}<span>Location</span></button></div>
+      <label class="visually-hidden" for="trip-notes">Caption</label><textarea id="trip-notes" name="notes" maxlength="500" placeholder="What's on your mind?"></textarea>
+      <div class="create-post-media"><div id="trip-image-preview" class="trip-image-preview" hidden></div><label class="create-post-add-media" for="trip-image">${icon("plus")}<span>Add photo</span></label><button type="button" class="create-post-remove-media" data-action="remove-post-photo" aria-label="Remove photo" hidden>${icon("close")}</button><input id="trip-image" type="file" accept="image/jpeg,image/png,image/webp" class="visually-hidden-file" /><p class="create-post-media-hint">${esc(t("imageUploadHint"))}</p></div>
+      <div class="create-post-details"><label class="create-post-field" for="post-destination"><span>${icon("map-pin")} Destination</span><input id="post-destination" name="destination" maxlength="120" minlength="2" placeholder="Where did you go?" required value="${esc(label(routeFor(selectedRoute)?.title))}" /></label>
+      <input type="hidden" name="hostName" value="${esc(displayName() || localStorage.getItem("qipi:nickname") || "Qipi traveler")}" />
+      <div id="post-trip-title" class="create-post-field" hidden><label for="trip-title">Trip title</label><input id="trip-title" name="title" maxlength="80" minlength="5" disabled placeholder="Give your trip a title" /></div></div>
+      <fieldset id="trip-only-fields" class="form-grid" disabled hidden><legend>Trip details</legend>
       <div class="field"><label for="trip-date">${esc(t("travelDate"))}</label><input id="trip-date" name="date" type="date" min="${dateToday()}" required /></div>
       <div class="field"><label for="trip-time">${esc(t("departureTime"))}</label><input id="trip-time" name="departureTime" type="time" value="07:00" required /></div>
       <div class="field"><label for="trip-transport">${esc(t("transport"))}</label><select id="trip-transport" name="transport"><option value="motorbike" ${state.preferences.defaultTransport === "motorbike" ? "selected" : ""}>${esc(t("motorbike"))}</option><option value="car" ${state.preferences.defaultTransport === "car" ? "selected" : ""}>${esc(t("car"))}</option><option value="mixed" ${state.preferences.defaultTransport === "mixed" ? "selected" : ""}>${esc(t("mixed"))}</option></select></div>
       <div class="field"><label for="trip-seats">${esc(t("openPlaces"))}</label><input id="trip-seats" name="seats" type="number" min="1" max="12" value="3" required /></div>
       <div class="field span-2"><label for="trip-meeting">${esc(t("meetingAreaLabel"))}</label><input id="trip-meeting" name="meetingArea" minlength="3" maxlength="80" required /><small>${esc(t("meetingAreaHint"))}</small></div>
       <div class="field span-2"><label for="trip-cost">${esc(t("costStyle"))}</label><select id="trip-cost" name="costStyle"><option value="own" ${state.preferences.defaultCostStyle === "own" ? "selected" : ""}>${esc(t("ownCosts"))}</option><option value="shared" ${state.preferences.defaultCostStyle === "shared" ? "selected" : ""}>${esc(t("sharedCosts"))}</option><option value="free" ${state.preferences.defaultCostStyle === "free" ? "selected" : ""}>${esc(t("freeTrip"))}</option></select></div>
-    </fieldset>${state.preferences.safetyReminders ? `<div class="note-box settings-safety-note">${esc(t("safetyReminder"))}</div>` : ""}<div class="error-message" role="alert"></div><button class="button button-primary form-submit" type="submit">Share post ${icon("arrow-up-right")}</button></form>`);
+    </fieldset>${state.preferences.safetyReminders ? `<div class="note-box settings-safety-note">${esc(t("safetyReminder"))}</div>` : ""}<div class="error-message" role="alert"></div></div></form>`);
 }
 function openJoin(id) {
   showDialog("join-dialog", `<p class="dialog-kicker">QIPI / ${esc(t("joinTrip"))}</p><h2 id="join-dialog-title">${esc(t("joinTitle"))}</h2><p class="dialog-intro">${esc(t("joinIntro"))}</p><form id="join-form" data-trip-id="${esc(id)}"><div class="field"><label for="join-name">${esc(t("travelerName"))}</label><input id="join-name" name="travelerName" minlength="2" maxlength="40" required value="${esc(displayName() || localStorage.getItem("qipi:nickname") || "")}" /></div><div class="field"><label for="join-message">${esc(t("shortMessage"))}</label><textarea id="join-message" name="message" maxlength="280"></textarea></div><div class="error-message" role="alert"></div><button class="button button-primary form-submit" type="submit">${esc(t("sendRequest"))} ${icon("arrow-up-right")}</button></form>`);
@@ -1634,6 +1634,17 @@ document.addEventListener("click", async (eventTarget) => {
   if (action === "edit-profile") { state.profileEditing = true; renderProfileCard(); return; }
   if (action === "cancel-profile-edit") { state.profileEditing = false; renderProfileCard(); return; }
   if (action === "close-dialog") { closeAppDialog(button.closest("dialog")); return; }
+  if (action === "focus-post-location") { $("#post-destination")?.focus(); return; }
+  if (action === "remove-post-photo") {
+    const preview = $("#trip-image-preview");
+    if (preview?.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
+    preview?.replaceChildren();
+    if (preview) { preview.hidden = true; delete preview.dataset.objectUrl; }
+    $("#trip-image").value = "";
+    $(".create-post-media")?.classList.remove("has-photo");
+    button.hidden = true;
+    return;
+  }
   if (action === "open-comments") { await openComments(id); return; }
   if (action === "reply-comment") {
     state.commentsDraft = $("#comment-body")?.value || "";
@@ -1861,6 +1872,9 @@ document.addEventListener("change", (eventTarget) => {
     const isTrip = input.value === "trip";
     tripFields.hidden = !isTrip;
     tripFields.disabled = !isTrip;
+    $("#post-trip-title").hidden = !isTrip;
+    $("#trip-title").disabled = !isTrip;
+    $("#trip-title").required = isTrip;
     return;
   }
   if (input.id === "trip-image") {
@@ -1886,10 +1900,14 @@ document.addEventListener("change", (eventTarget) => {
       delete preview.dataset.objectUrl;
       preview.replaceChildren();
       preview.hidden = true;
+      $(".create-post-remove-media").hidden = true;
+      $(".create-post-media").classList.remove("has-photo");
       setError(input.closest("form"), t("imageUploadError"));
     }, { once: true });
     preview.replaceChildren(image, spinner);
     preview.hidden = false;
+    $(".create-post-remove-media").hidden = false;
+    $(".create-post-media").classList.add("has-photo");
     image.src = url;
   }
   if (input.id === "profile-avatar-file") {
@@ -2184,6 +2202,8 @@ document.addEventListener("submit", async (eventTarget) => {
   const values = Object.fromEntries(new FormData(form));
   try {
     if (form.id === "create-form") {
+      if (values.kind === "story") values.title = (values.notes?.trim().split(/\n/)[0].trim().slice(0, 80) || `At ${values.destination}`).slice(0, 80);
+      if (values.kind === "story" && values.title.length < 5) values.title = `Visit ${values.destination}`.slice(0, 80);
       const image = form.querySelector("#trip-image")?.files?.[0];
       if (image) values.mediaPath = await uploadImage(image, "trips");
       const { trip, ownerToken } = await api("/api/trips", { method: "POST", data: values });

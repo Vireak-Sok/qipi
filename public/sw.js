@@ -1,4 +1,4 @@
-const CACHE_NAME = "qipi-static-v15";
+const CACHE_NAME = "qipi-static-v16";
 const MEDIA_CACHE_NAME = "qipi-public-media-v2";
 const MEDIA_CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 const FAST_ASSETS = ["/favicon.svg", "/icons.svg", "/icons/pwa-180.png", "/icons/pwa-192.png", "/icons/pwa-512.png", "/icons/pwa-maskable-512.png"];
@@ -12,7 +12,7 @@ const APP_SHELL = [
   "/js/selects.js", "/js/shared.js", "/js/state.js", "/js/trip-card.js",
   "/locales/en.js", "/locales/km.js", "/locales/zh.js",
   "/css/base.css", "/css/community.css", "/css/controls.css", "/css/pages.css",
-  "/css/profile-card.css", "/css/responsive.css", "/css/safety.css", "/css/social-polish.css", "/css/instagram-layout.css", "/css/auth-layout.css", "/css/account-settings.css"
+  "/css/profile-card.css", "/css/responsive.css", "/css/safety.css", "/css/social-polish.css", "/css/instagram-layout.css", "/css/auth-layout.css", "/css/account-settings.css", "/css/create-post.css"
 ];
 
 async function cacheAppShell() {

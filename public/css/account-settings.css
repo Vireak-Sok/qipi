@@ -1,0 +1,100 @@
+/* The general Settings page links to this focused account page. */
+.settings-account-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border-soft);
+  background: transparent;
+  color: var(--text-primary);
+  text-align: left;
+  font-size: 13px;
+  font-weight: 700;
+}
+.settings-account-link:hover { color: var(--brand-strong); }
+.settings-account-link .heroicon { width: 18px; height: 18px; flex: none; }
+
+.account-settings-page,
+#account-settings-content { min-width: 0; }
+#account-settings-content { display: grid; gap: 14px; }
+.account-page-identity,
+.account-page-actions {
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  background: var(--surface-card);
+}
+.account-page-identity .settings-profile { margin: 0; }
+.account-page-identity .settings-account-identities {
+  gap: 0;
+  margin: 16px 0 0;
+  border-top: 1px solid var(--border-soft);
+}
+.account-page-identity .settings-account-identities > div {
+  grid-template-columns: minmax(92px, 30%) minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 0;
+  font-size: 13px;
+}
+.account-page-identity .settings-account-identities > div + div { border-top: 1px solid var(--border-soft); }
+.account-page-identity .settings-account-identities > div:last-child { padding-bottom: 0; }
+
+.account-page-actions { padding: 0 20px; }
+.account-page-actions .settings-account-option { margin: 0; border: 0; border-radius: 0; }
+.account-page-actions .settings-account-option + .settings-account-option { border-top: 1px solid var(--border-soft); }
+.account-page-actions .settings-account-option > summary {
+  min-height: 54px;
+  padding: 0;
+  font-size: 13px;
+}
+.account-page-actions .settings-account-option > summary .heroicon { color: var(--text-secondary); }
+.account-page-actions .settings-account-form { max-width: none; padding: 2px 0 18px; border-top: 0; }
+.account-page-actions .settings-account-form .button { justify-self: stretch; }
+
+.account-page-signout { min-width: 0; margin-top: 5px; }
+.account-page-signout > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 4px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  list-style: none;
+  font-size: 12px;
+  font-weight: 650;
+}
+.account-page-signout > summary::-webkit-details-marker { display: none; }
+.account-page-signout > summary .heroicon { width: 16px; height: 16px; }
+.account-page-signout[open] > summary .heroicon { transform: rotate(180deg); }
+.account-page-signout .settings-account-session { margin-top: 4px; padding-top: 14px; }
+.account-page-signout .settings-signout {
+  padding: 9px 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-size: 12px;
+}
+.account-page-signout .settings-signout-all { color: #a3443c; }
+
+@media (max-width: 700px) {
+  #main.account-settings-open.app-layout { padding-top: 0; }
+  .account-settings-page > .settings-header {
+    top: var(--app-header-height);
+    min-height: 56px;
+    margin-inline: -16px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--border-soft);
+    background: var(--surface-card);
+  }
+  .account-page-identity { padding: 16px; }
+  .account-page-actions { padding-inline: 16px; }
+  .account-page-signout .settings-account-session { grid-template-columns: minmax(0, 1fr); }
+}

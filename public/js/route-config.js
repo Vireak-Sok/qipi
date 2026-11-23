@@ -1,7 +1,7 @@
 // Shared URL contract for Next routing, navigation, and client links.
 export const PAGE_PATHS = Object.freeze({
   feed: "/feed", explore: "/explore", trips: "/trips", saved: "/saved",
-  settings: "/settings", messages: "/messages", notifications: "/notifications", safety: "/explore", "safety-live": "/safety/live", "search-results": "/search", entry: "/", signup: "/signup"
+  settings: "/settings", "account-settings": "/settings/account", messages: "/messages", notifications: "/notifications", safety: "/explore", "safety-live": "/safety/live", "search-results": "/search", entry: "/", signup: "/signup"
 });
 export const RESERVED_SEGMENTS = new Set([
   ...Object.values(PAGE_PATHS).map(path => path.slice(1)),
@@ -21,7 +21,7 @@ export function isSupportedPage(segments) {
     try { segment = decodeURIComponent(segments[0]); } catch { return false; }
     return (!segment.startsWith("@") && isValidUsername(segment)) || segment === "index.html";
   }
-  return segments.length === 2 && ["post", "profile", "messages"].includes(segments[0]) && /^[a-z0-9][a-z0-9-]{0,63}$/i.test(segments[1]) || segments.length === 2 && segments[0] === "safety" && segments[1] === "live";
+  return segments.length === 2 && ["post", "profile", "messages"].includes(segments[0]) && /^[a-z0-9][a-z0-9-]{0,63}$/i.test(segments[1]) || segments.length === 2 && (segments[0] === "safety" && segments[1] === "live" || segments[0] === "settings" && segments[1] === "account");
 }
 export const PRIMARY_NAV = [
   { view: "feed", icon: "home", label: "home", fallback: "Home" },

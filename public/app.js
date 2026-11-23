@@ -153,6 +153,7 @@ function applyLanguage() {
   renderProfileSuggestions();
   if (state.view === "profile") renderProfile();
   if (state.view === "settings") renderSettings();
+  if (state.view === "account-settings") renderAccountSettings();
   renderChatNotifications();
   syncEnhancedSelects();
 }
@@ -392,20 +393,7 @@ function renderSettings() {
   const phone = auth.user?.phone || "";
   content.innerHTML = auth.user
     ? `<div class="settings-profile"><span class="profile-avatar">${avatarContents(name, auth.user.user_metadata?.avatar_path || "")}</span><div><strong>${esc(name)}</strong><small>${esc(email || phone)}</small></div></div>
-      <details class="settings-account-details"><summary>${icon("settings")}<span>${esc(t("accountSettings"))}</span>${icon("chevron-down")}</summary>
-      <div class="settings-account-details-content"><p>${esc(t("accountSettingsHint"))}</p>
-        <div class="settings-account-identities"><div><span>${esc(t("email"))}</span><strong>${esc(email || t("accountNotAdded"))}</strong></div><div><span>${esc(t("phoneNumber"))}</span><strong>${esc(phone || t("accountNotAdded"))}</strong></div></div>
-        <details class="settings-account-option"><summary><span>${esc(t("accountChangePassword"))}</span>${icon("chevron-down")}</summary><form id="account-password-form" class="settings-account-form">
-          <label>${esc(t("accountCurrentPassword"))}<input name="currentPassword" type="password" autocomplete="current-password" required /></label>
-          <label>${esc(t("accountNewPassword"))}<input name="newPassword" type="password" autocomplete="new-password" minlength="8" required /></label>
-          <label>${esc(t("accountConfirmPassword"))}<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required /></label>
-          <div class="error-message" role="alert"></div><button class="button button-primary" type="submit">${esc(t("accountSavePassword"))}</button></form></details>
-        <details class="settings-account-option"><summary><span>${esc(t(email ? "accountChangeEmail" : "accountAddEmail"))}</span>${icon("chevron-down")}</summary><form id="account-email-form" class="settings-account-form">
-          <p>${esc(t("accountEmailVerification"))}</p><label>${esc(t("accountNewEmail"))}<input name="email" type="email" autocomplete="email" required /></label>
-          <label>${esc(t("accountCurrentPassword"))}<input name="currentPassword" type="password" autocomplete="current-password" required /></label>
-          <div class="error-message" role="alert"></div><button class="button button-primary" type="submit">${esc(t("accountSendEmailChange"))}</button></form></details>
-        <div class="settings-account-session"><button class="settings-signout" type="button" data-action="sign-out">${esc(t("accountSignOutHere"))}</button><button class="settings-signout settings-signout-all" type="button" data-action="sign-out-all">${esc(t("accountSignOutAll"))}</button><p class="settings-account-session-note">${esc(t("accountSignOutAllHint"))}</p></div>
-      </div></details>`
+      <button class="settings-account-link" type="button" data-action="open-account-settings"><span>${esc(t("accountSettings"))}</span>${icon("arrow-right")}</button>`
     : `<p class="settings-guest-copy">${esc(t("guestProfileText"))}</p><button class="button button-primary" type="button" data-action="settings-sign-in">${esc(t("signIn"))}</button>`;
   $("#settings-language").value = state.lang;
   $("#settings-theme").value = state.theme;
@@ -415,6 +403,29 @@ function renderSettings() {
   safety.renderSettingsContacts();
   pwa.renderInstallSettings();
   syncEnhancedSelects();
+}
+
+function renderAccountSettings() {
+  const content = $("#account-settings-content");
+  if (!content) return;
+  const name = displayName();
+  const email = auth.user?.email || "";
+  const phone = auth.user?.phone || "";
+  content.innerHTML = auth.user
+    ? `<section class="account-page-identity" aria-label="${esc(t("accountOverview"))}"><div class="settings-profile"><span class="profile-avatar">${avatarContents(name, auth.user.user_metadata?.avatar_path || "")}</span><div><strong>${esc(name)}</strong><small>${esc(email || phone)}</small></div></div>
+        <div class="settings-account-identities"><div><span>${esc(t("email"))}</span><strong>${esc(email || t("accountNotAdded"))}</strong></div><div><span>${esc(t("phoneNumber"))}</span><strong>${esc(phone || t("accountNotAdded"))}</strong></div></div></section>
+      <section class="account-page-actions" aria-label="${esc(t("accountSettingsHint"))}">
+        <details class="settings-account-option"><summary><span>${esc(t("accountChangePassword"))}</span>${icon("chevron-down")}</summary><form id="account-password-form" class="settings-account-form">
+          <label>${esc(t("accountCurrentPassword"))}<input name="currentPassword" type="password" autocomplete="current-password" required /></label>
+          <label>${esc(t("accountNewPassword"))}<input name="newPassword" type="password" autocomplete="new-password" minlength="8" required /></label>
+          <label>${esc(t("accountConfirmPassword"))}<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required /></label>
+          <div class="error-message" role="alert"></div><button class="button button-primary" type="submit">${esc(t("accountSavePassword"))}</button></form></details>
+        <details class="settings-account-option"><summary><span>${esc(t(email ? "accountChangeEmail" : "accountAddEmail"))}</span>${icon("chevron-down")}</summary><form id="account-email-form" class="settings-account-form">
+          <p>${esc(t("accountEmailVerification"))}</p><label>${esc(t("accountNewEmail"))}<input name="email" type="email" autocomplete="email" required /></label>
+          <label>${esc(t("accountCurrentPassword"))}<input name="currentPassword" type="password" autocomplete="current-password" required /></label>
+          <div class="error-message" role="alert"></div><button class="button button-primary" type="submit">${esc(t("accountSendEmailChange"))}</button></form></details></section>
+      <details class="account-page-signout"><summary>${esc(t("signOut"))}${icon("chevron-down")}</summary><div class="settings-account-session"><button class="settings-signout" type="button" data-action="sign-out">${esc(t("accountSignOutHere"))}</button><button class="settings-signout settings-signout-all" type="button" data-action="sign-out-all">${esc(t("accountSignOutAll"))}</button><p class="settings-account-session-note">${esc(t("accountSignOutAllHint"))}</p></div></details>`
+    : `<div class="account-page-identity"><p class="settings-guest-copy">${esc(t("guestProfileText"))}</p><button class="button button-primary" type="button" data-action="settings-sign-in">${esc(t("signIn"))}</button></div>`;
 }
 
 function renderProfileSuggestions() {
@@ -463,6 +474,7 @@ function setPageView(view, { preserveUrl = false } = {}) {
   const settings = $("#settings-view");
   const isEntry = view === "entry";
   const isSettings = view === "settings";
+  const isAccountSettings = view === "account-settings";
   const isExplore = view === "explore";
   const isSearchResults = view === "search-results";
   const isSignup = view === "signup";
@@ -473,7 +485,8 @@ function setPageView(view, { preserveUrl = false } = {}) {
   if (!isSafety && view !== "explore") safety.leave();
   if (!isMessages && state.messagePoll) { clearInterval(state.messagePoll); state.messagePoll = null; }
   main.classList.toggle("entry-open", isEntry);
-  main.classList.toggle("settings-open", isSettings);
+  main.classList.toggle("settings-open", isSettings || isAccountSettings);
+  main.classList.toggle("account-settings-open", isAccountSettings);
   main.classList.toggle("signup-open", isSignup);
   main.classList.toggle("explore-open", isExplore);
   document.documentElement.classList.toggle("qipi-map-fullscreen", isExplore && window.matchMedia("(max-width: 700px)").matches);
@@ -498,23 +511,25 @@ function setPageView(view, { preserveUrl = false } = {}) {
   document.querySelectorAll('.rail-nav [data-page-view="explore"], .mobile-nav [data-page-view="explore"]').forEach((item) => item.classList.toggle("active", isExplore));
   document.querySelectorAll('.rail-nav [data-page-view="trips"], .mobile-nav [data-page-view="trips"]').forEach((item) => item.classList.toggle("active", view === "trips"));
   document.querySelectorAll('.rail-nav [data-page-view="messages"], .mobile-nav [data-page-view="messages"]').forEach((item) => item.classList.toggle("active", isMessages));
-  document.querySelectorAll('.rail-nav [data-action="open-settings"], .mobile-nav [data-action="open-settings"]').forEach((item) => item.classList.toggle("active", isSettings));
+  document.querySelectorAll('.rail-nav [data-action="open-settings"], .mobile-nav [data-action="open-settings"]').forEach((item) => item.classList.toggle("active", isSettings || isAccountSettings));
   document.querySelectorAll(".mobile-nav [data-page-view], .mobile-nav [data-action='open-settings']").forEach((item) => {
     if (item.classList.contains("active")) item.setAttribute("aria-current", "page");
     else item.removeAttribute("aria-current");
   });
-  document.querySelectorAll(".feed-column > :not(#entry-view):not(#settings-view):not(#profile-view):not(#signup-view):not(#notifications-view):not(#safety-view)").forEach((section) => {
-    section.hidden = isEntry || isSettings || isProfile || isSignup || isMessages || isNotifications || isSafety || (section.id === "home-search" && view !== "feed") || (section.id === "routes" && !isExplore) || (isExplore && section.id !== "routes") || (section.id === "search-results-view" && !isSearchResults) || (isSearchResults && section.id !== "search-results-view");
+  document.querySelectorAll(".feed-column > :not(#entry-view):not(#settings-view):not(#account-settings-view):not(#profile-view):not(#signup-view):not(#notifications-view):not(#safety-view)").forEach((section) => {
+    section.hidden = isEntry || isSettings || isAccountSettings || isProfile || isSignup || isMessages || isNotifications || isSafety || (section.id === "home-search" && view !== "feed") || (section.id === "routes" && !isExplore) || (isExplore && section.id !== "routes") || (section.id === "search-results-view" && !isSearchResults) || (isSearchResults && section.id !== "search-results-view");
   });
   if (view === "feed") $("#home-search")?.classList.remove("is-hidden");
   $("#entry-view").hidden = !isEntry;
   settings.hidden = !isSettings;
+  $("#account-settings-view").hidden = !isAccountSettings;
   $("#profile-view").hidden = !isProfile;
   $("#signup-view").hidden = !isSignup;
   $("#messages-view").hidden = !isMessages;
   $("#notifications-view").hidden = !isNotifications;
   $("#safety-view").hidden = !isSafety;
   if (isSettings) renderSettings();
+  if (isAccountSettings) renderAccountSettings();
   if (isProfile) renderProfile();
   if (isMessages && !auth.user) renderMessagesSignIn();
   renderRoutes();
@@ -552,6 +567,15 @@ async function openSettings() {
     await safety.loadContactsForSettings();
   } else {
     safety.renderSettingsContacts();
+  }
+}
+
+async function openAccountSettings() {
+  closeDialogs();
+  setPageView("account-settings");
+  if (auth.user) {
+    await refreshMe();
+    renderAccountSettings();
   }
 }
 
@@ -608,6 +632,7 @@ async function navigateToView(view) {
   if (view === "trips") return openTripsPage();
   if (view === "saved") return openSavedTrips();
   if (view === "settings") return openSettings();
+  if (view === "account-settings") return openAccountSettings();
   if (view === "messages") return openMessages();
   if (view === "notifications") {
     state.notificationReturnView = state.view === "notifications" ? state.notificationReturnView : state.view;
@@ -695,6 +720,7 @@ async function restoreBrowserLocation() {
         openAuth("signin");
       }
     } else if (view === "settings") await openSettings();
+    else if (view === "account-settings") await openAccountSettings();
     else if (view === "notifications") {
       setPageView("notifications", { preserveUrl: true });
       renderChatNotifications();
@@ -1640,6 +1666,8 @@ document.addEventListener("click", async (eventTarget) => {
   if (action === "join-trip") requireSignIn(() => openJoin(id));
   if (action === "saved-trips") openSavedTrips();
   if (action === "open-settings") fromUserNavigation(() => openSettings());
+  if (action === "open-account-settings") { await fromUserNavigation(() => openAccountSettings()); return; }
+  if (action === "account-settings-back") { await goBackOrNavigate("settings"); return; }
   if (action === "back-to-feed") { await openFeedPage(); }
   if (action === "settings-sign-in") openAuth("signin");
   if (action === "account") {
@@ -1684,6 +1712,7 @@ document.addEventListener("click", async (eventTarget) => {
     state.me = null;
     renderAccount();
     renderSettings();
+    if (state.view === "account-settings") setPageView("settings");
     renderTrips();
     if (state.view === "profile") renderProfile();
     if (state.view === "messages") renderMessagesSignIn();
@@ -1941,6 +1970,7 @@ document.addEventListener("submit", async (eventTarget) => {
         toast(t("accountEmailSent"));
       }
       renderSettings();
+      renderAccountSettings();
     } catch (error) { setError(form, error.message || t("failed")); }
     finally { if (submit.isConnected) submit.disabled = false; }
     return;

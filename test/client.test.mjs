@@ -34,6 +34,7 @@ test("page refresh routing preserves named pages without stale profile queries",
   assert.equal(search.router.profileIdFromLocation(), "");
   assert.equal(search.router.viewFromLocation(false), "search-results");
   assert.equal(routerFor("/#settings").router.viewFromLocation(false), "settings");
+  assert.equal(routerFor("/settings/account").router.viewFromLocation(false), "account-settings");
 });
 
 test("links discard stale parameters and retain profile and search paths", () => {
@@ -190,7 +191,7 @@ test("service worker waits for an update choice and reports download progress", 
     waitUntil: (promise) => { activationMessage = promise; }
   });
   await activationMessage;
-  assert.equal(cachedName, "qipi-static-v14");
+  assert.equal(cachedName, "qipi-static-v15");
   assert.ok(cachedAssets.includes("/offline.js"));
   assert.equal(progress.at(-1).percent, 100);
   assert.equal(progress.at(-1).completed, cachedAssets.length);
@@ -394,6 +395,7 @@ test("profile tab links survive refresh and malformed page paths are rejected", 
   assert.equal(location.pathname + location.search, "/dara-member?tab=saved");
   assert.equal(router.profileIdFromLocation(), "dara-member");
   assert.equal(isSupportedPage(["post", "unique-id"]), true);
+  assert.equal(isSupportedPage(["settings", "account"]), true);
   assert.equal(isSupportedPage(["settings", "anything"]), false);
   assert.equal(isSupportedPage(["post", "x", "y"]), false);
   assert.equal(isSupportedPage(["bad%2Fslug"]), false);

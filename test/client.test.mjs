@@ -190,7 +190,7 @@ test("service worker waits for an update choice and reports download progress", 
     waitUntil: (promise) => { activationMessage = promise; }
   });
   await activationMessage;
-  assert.equal(cachedName, "qipi-static-v12");
+  assert.equal(cachedName, "qipi-static-v13");
   assert.ok(cachedAssets.includes("/offline.js"));
   assert.equal(progress.at(-1).percent, 100);
   assert.equal(progress.at(-1).completed, cachedAssets.length);

@@ -1,0 +1,259 @@
+/* Qipi's social layout: quiet chrome, consistent content width, and media first. */
+:root {
+  --surface-canvas: #fff;
+  --surface-card: #fff;
+  --surface-field: #f5f5f5;
+  --surface-selected: #f0f6f5;
+  --text-primary: #182326;
+  --text-secondary: #667276;
+  --text-tertiary: #899497;
+  --border-soft: #e5e9e9;
+  --border-control: #d3dcdb;
+  --social-main-column-width: 630px;
+  --social-radius-md: 12px;
+  --social-radius-lg: 16px;
+  --page-section-gap: 18px;
+}
+:root[data-theme="dark"] {
+  --surface-canvas: #0b1011;
+  --surface-card: #0b1011;
+  --surface-field: #1b2526;
+  --surface-selected: #1a292a;
+  --text-primary: #f3f6f5;
+  --text-secondary: #aebcbd;
+  --text-tertiary: #869899;
+  --border-soft: #2a3839;
+  --border-control: #3b4d4e;
+}
+html[data-theme="light"],
+html[data-theme="light"] body,
+body.social-app { background: var(--surface-canvas); }
+body.social-app { font-size: 14px; }
+
+.social-app .trip-card,
+.stories-section:not(#routes),
+.traveler-strip,
+.composer-card,
+.right-card,
+.settings-card,
+.profile-card.profile-identity-card {
+  box-shadow: none;
+}
+
+/* Posts share one visual rhythm on feed, search, saved, and profile pages. */
+.social-app .trip-card { border-radius: 12px; }
+.post-head { min-height: 62px; padding: 11px 15px; }
+.post-byline strong { font-size: 13px; font-weight: 750; }
+.post-byline small { font-size: 11px; }
+.post-media { aspect-ratio: 1 / 1; }
+.skeleton-media { aspect-ratio: 1 / 1; }
+.post-title { font-size: 16px; font-weight: 750; }
+.post-actions { border-top: 0; padding-top: 3px; }
+.post-actions .post-utility-action { color: var(--text-primary); }
+.post-save { color: var(--text-primary); }
+.post-journey { background: var(--surface-field); }
+.feed-section-head h2 { font-size: 16px; font-weight: 760; }
+.trip-list { gap: 20px; }
+
+/* Instagram-like discovery row, without implying that the avatars are stories. */
+.traveler-strip,
+.stories-section:not(#routes) {
+  padding: 17px 18px 14px;
+  border-radius: 12px;
+}
+.traveler-bubble-ring,
+.story-avatar { width: 68px; height: 68px; }
+.traveler-strip-list { gap: 18px; }
+.composer-card { border-radius: 12px; }
+.composer-prompt { border: 0; background: var(--surface-field); }
+.home-search-field,
+.map-search-bar,
+.message-search-field { box-shadow: none; background: var(--surface-field); }
+
+/* Profile and settings use the same page canvas as the feed. */
+.profile-card.profile-identity-card,
+.settings-card { border-radius: 14px; }
+.profile-card .profile-avatar-large { width: 92px; height: 92px; }
+.profile-card .profile-identity h2 { font-size: 18px; }
+.profile-card .profile-stats strong { font-size: 17px; }
+.profile-card .profile-actions .button { background: var(--surface-field); border-color: transparent; }
+.profile-card .profile-actions .profile-follow { background: var(--action-bg); }
+.profile-tabs { margin-top: 18px; padding: 0; border: 0; border-top: 1px solid var(--border-soft); border-radius: 0; background: transparent; }
+.profile-tab { min-height: 50px; border-radius: 0; }
+.profile-tab.is-active { border-top: 2px solid var(--text-primary); background: transparent; color: var(--text-primary); }
+.settings-card-heading h2 { font-size: 15px; }
+.settings-symbol { background: var(--surface-field); }
+
+/* A quiet inbox with a flat conversation list and a clear thread boundary. */
+.messages-layout { box-shadow: none; border-radius: 14px; }
+.message-conversation { margin-bottom: 2px; border-color: transparent; background: transparent; }
+.message-conversation:hover,
+.message-conversation.is-active { background: var(--surface-selected); }
+.message-sidebar-head { background: var(--surface-card); }
+.message-thread-pane { background: var(--surface-card); }
+.right-card { border-color: transparent; background: transparent; padding: 8px 0; }
+.suggested-card { padding: 8px 0; }
+.trend-card,
+.safety-card { border-top: 1px solid var(--border-soft); border-radius: 0; }
+.right-fab { display: none; }
+
+@media (min-width: 701px) {
+  :root { --app-header-height: 0px; --page-sticky-top: 24px; --page-top-gap: 28px; }
+
+  body.social-app:not(:has(#main:is(.entry-open,.signup-open))) > .social-topbar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 70;
+    width: 238px;
+    height: 100dvh;
+    border-right: 1px solid var(--border-soft);
+    border-bottom: 0;
+    box-shadow: none;
+    background: var(--surface-card);
+    backdrop-filter: none;
+  }
+  body.social-app:not(:has(#main:is(.entry-open,.signup-open))) > .social-topbar::after { display: none; }
+  body.social-app:not(:has(#main:is(.entry-open,.signup-open))) .topbar-inner.shell {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 30px 13px 18px;
+  }
+  body.social-app:not(:has(#main:is(.entry-open,.signup-open))) .topbar-inner .brand {
+    width: fit-content;
+    min-height: 48px;
+    margin: 0 10px;
+  }
+  .topbar-inner .brand-mark { width: 33px; height: 33px; }
+  .topbar-inner .brand-word { font-size: 25px; }
+  body.social-app:not(:has(#main:is(.entry-open,.signup-open))) .top-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    width: 100%;
+    margin-top: auto;
+  }
+  body.social-app:not(:has(#main:is(.entry-open,.signup-open))) .top-actions .notification-button,
+  body.social-app:not(:has(#main:is(.entry-open,.signup-open))) .top-actions .account-button {
+    width: 100%;
+    height: 48px;
+    min-height: 48px;
+    justify-content: flex-start;
+    padding: 5px 12px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    box-shadow: none;
+  }
+  body.social-app:not(:has(#main:is(.entry-open,.signup-open))) .top-actions .notification-button:hover,
+  body.social-app:not(:has(#main:is(.entry-open,.signup-open))) .top-actions .account-button:hover { background: var(--surface-field); transform: none; }
+  body.social-app:not(:has(#main:is(.entry-open,.signup-open))) .top-actions .account-button.is-profile-only { display: flex; width: 100%; max-width: none; border-radius: 9px; }
+  body.social-app:not(:has(#main:is(.entry-open,.signup-open))) .top-actions .account-avatar { width: 34px; height: 34px; }
+
+  #main.app-layout:not(.entry-open):not(.signup-open) {
+    display: grid;
+    grid-template-columns: minmax(0, 630px) minmax(220px, 280px);
+    justify-content: center;
+    align-items: start;
+    gap: clamp(28px, 4vw, 64px);
+    width: calc(100% - 238px);
+    max-width: none;
+    min-height: 100dvh;
+    margin: 0 0 0 238px;
+    padding: 28px 32px 36px;
+  }
+  #main.app-layout:not(.entry-open):not(.signup-open) .feed-column { grid-column: 1; width: 100%; min-width: 0; }
+  #main.app-layout:not(.entry-open):not(.signup-open) .right-rail {
+    display: grid;
+    grid-column: 2;
+    position: sticky;
+    inset: auto;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    top: 28px;
+  }
+  #main.app-layout:not(.entry-open):not(.signup-open) .right-card { width: 100%; min-width: 0; }
+  #main.app-layout:not(.entry-open):not(.signup-open) .left-rail {
+    position: fixed;
+    z-index: 71;
+    inset: 104px auto 140px 0;
+    display: block;
+    width: 238px;
+    max-width: 238px;
+    padding: 0 13px;
+    overflow-y: auto;
+    background: transparent;
+  }
+  #main .rail-profile { display: none; }
+  #main .rail-nav { display: grid; gap: 6px; margin: 0; }
+  #main .rail-nav a,
+  #main .rail-nav button { min-height: 50px; padding: 0 13px; border-radius: 9px; color: var(--text-primary); font-size: 15px; font-weight: 550; }
+  #main .rail-nav a.active,
+  #main .rail-nav button.active { background: var(--surface-field); color: var(--text-primary); font-weight: 760; }
+  #main .rail-nav a:hover,
+  #main .rail-nav button:hover { background: var(--surface-field); transform: none; }
+  #main .rail-nav .heroicon { width: 24px; height: 24px; }
+  #main .rail-create { display: flex; }
+
+  #main.settings-open .right-rail { visibility: visible; pointer-events: auto; }
+  #main.messages-open .messages-page { height: calc(100dvh - 56px); min-height: 500px; }
+  #main.explore-open.app-layout { padding-top: 28px; padding-bottom: 28px; }
+  #main.explore-open .feed-column,
+  #main.explore-open .feed-column > #routes,
+  #main.explore-open #explore-map-content,
+  #main.explore-open .explore-map-shell { height: calc(100dvh - 56px); min-height: 0; }
+  #main.explore-open .explore-map-shell { overflow: hidden; border: 1px solid var(--border-soft); border-radius: 14px; }
+  .settings-page > .settings-header { top: 0; }
+  .home-search { top: 12px; }
+}
+
+@media (min-width: 701px) and (max-width: 1120px) {
+  #main.app-layout:not(.entry-open):not(.signup-open) { grid-template-columns: minmax(0, 630px); }
+  #main.app-layout:not(.entry-open):not(.signup-open) .right-rail { display: none !important; }
+}
+
+@media (min-width: 701px) and (max-width: 850px) {
+  body.social-app:not(:has(#main:is(.entry-open,.signup-open))) > .social-topbar { width: 76px; }
+  body.social-app:not(:has(#main:is(.entry-open,.signup-open))) .topbar-inner.shell { align-items: center; padding-inline: 8px; }
+  body.social-app:not(:has(#main:is(.entry-open,.signup-open))) .topbar-inner .brand { margin: 0; }
+  body.social-app:not(:has(#main:is(.entry-open,.signup-open))) .brand-word,
+  body.social-app:not(:has(#main:is(.entry-open,.signup-open))) #account-label,
+  #main .rail-nav a span,
+  #main .rail-nav button span { display: none; }
+  body.social-app:not(:has(#main:is(.entry-open,.signup-open))) .top-actions { align-items: center; }
+  body.social-app:not(:has(#main:is(.entry-open,.signup-open))) .top-actions .notification-button,
+  body.social-app:not(:has(#main:is(.entry-open,.signup-open))) .top-actions .account-button { justify-content: center; width: 48px; }
+  #main.app-layout:not(.entry-open):not(.signup-open) { width: calc(100% - 76px); margin-left: 76px; padding-inline: 22px; }
+  #main.app-layout:not(.entry-open):not(.signup-open) .left-rail { width: 76px; max-width: 76px; padding-inline: 8px; }
+  #main .rail-nav a,#main .rail-nav button { justify-content: center; padding-inline: 0; }
+}
+
+@media (max-width: 700px) {
+  :root { --page-section-gap: 14px; }
+  .social-topbar { background: var(--surface-card); backdrop-filter: none; box-shadow: none; }
+  .topbar-inner.shell { width: calc(100% - 32px); }
+  .topbar-inner .brand-word { font-size: 24px; }
+  .top-actions .icon-button,.top-actions .account-button { border: 0; background: transparent; }
+  .mobile-nav { box-shadow: none; background: var(--surface-card); }
+  .mobile-nav > a.active,.mobile-nav > button.active:not(.mobile-create) { background: transparent; color: var(--text-primary); }
+  .mobile-nav > a.active .heroicon,.mobile-nav > button.active .heroicon { stroke-width: 2.6; }
+  #main.app-layout:not(.entry-open):not(.signup-open):not(.messages-open):not(.explore-open) { padding-inline: 16px; }
+  .stories-section:not(#routes),.traveler-strip { padding: 14px 12px 10px; }
+  .composer-card { padding: 9px 10px; }
+  .social-app .trip-card { border-radius: 10px; }
+  .post-head { padding: 10px 12px; }
+  .post-title { font-size: 15px; }
+  .settings-card { padding: 18px 16px; }
+  .profile-card.profile-identity-card { padding: 17px 15px; }
+  .profile-tabs { margin-top: 14px; }
+  .message-conversation { padding-inline: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .social-app .trip-card,.rail-nav a,.rail-nav button { transition: none; }
+}

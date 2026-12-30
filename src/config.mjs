@@ -18,6 +18,8 @@ export function readRuntimeConfig(env = process.env) {
     geminiModel: (env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim(),
     adminToken: env.QIPI_ADMIN_TOKEN || "",
     adminUserIds: (env.QIPI_ADMIN_USER_IDS || "").split(",").map((id) => id.trim()).filter(Boolean),
+    adminUsername: (env.QIPI_ADMIN_USERNAME || "").trim(),
+    adminPasswordHash: (env.QIPI_ADMIN_PASSWORD_HASH || "").trim(),
     hosted: Boolean(env.VERCEL)
   };
 }

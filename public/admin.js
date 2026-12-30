@@ -1,9 +1,9 @@
-import { QipiAuth } from "./auth.js";
 import { esc } from "./js/core.js";
 
 const $ = (selector) => document.querySelector(selector);
-const auth = new QipiAuth();
 let token = sessionStorage.getItem("qipi:admin-token") || "";
+let session = sessionStorage.getItem("qipi:admin-session") || "";
+let adminUsername = sessionStorage.getItem("qipi:admin-username") || "";
 let dashboard = null;
 let section = "overview";
 let toastTimer;
@@ -25,10 +25,9 @@ function toast(message, error = false) {
   toastTimer = setTimeout(() => { node.hidden = true; }, 4000);
 }
 async function call(path, method = "GET", data) {
-  const bearer = token ? "" : await auth.accessToken();
   const response = await fetch(path, {
     method, cache: "no-store",
-    headers: { ...(token ? { "x-admin-token": token } : bearer ? { authorization: `Bearer ${bearer}` } : {}), ...(data ? { "content-type": "application/json" } : {}) },
+    headers: { ...(session ? { "x-admin-session": session } : token ? { "x-admin-token": token } : {}), ...(data ? { "content-type": "application/json" } : {}) },
     body: data ? JSON.stringify(data) : undefined
   });
   const result = await response.json().catch(() => ({}));
@@ -89,27 +88,37 @@ async function refresh() {
   $("#admin-nav").hidden = false;
   $("#refresh").hidden = false;
   $("#admin-lock").hidden = false;
-  $("#admin-identity").textContent = token ? "Private token" : auth.user?.email || auth.user?.phone || "Admin account";
+  $("#admin-identity").textContent = session ? adminUsername : "Private token";
   $("#sync-time").textContent = `Updated ${new Date().toLocaleTimeString()}`;
   render();
 }
 function gateError(error) { $("#gate-error").textContent = error.message; $("#gate-error").hidden = false; }
+$("#admin-form").addEventListener("submit", async (event) => {
+  event.preventDefault(); $("#gate-error").hidden = true;
+  try {
+    const result = await call("/api/admin/login", "POST", { username: $("#admin-username").value, password: $("#admin-password").value });
+    session = result.session;
+    adminUsername = result.username;
+    token = "";
+    sessionStorage.removeItem("qipi:admin-token");
+    sessionStorage.setItem("qipi:admin-session", session);
+    sessionStorage.setItem("qipi:admin-username", adminUsername);
+    $("#admin-password").value = "";
+    await refresh();
+  } catch (error) { gateError(error); }
+});
 $("#token-form").addEventListener("submit", async (event) => {
   event.preventDefault(); $("#gate-error").hidden = true;
+  session = ""; sessionStorage.removeItem("qipi:admin-session");
   token = $("#admin-token").value.trim();
   try { await refresh(); sessionStorage.setItem("qipi:admin-token", token); $("#admin-token").value = ""; }
   catch (error) { token = ""; gateError(error); }
-});
-$("#account-form").addEventListener("submit", async (event) => {
-  event.preventDefault(); $("#gate-error").hidden = true; token = "";
-  try { await auth.signIn({ identifier: $("#identifier").value, password: $("#password").value }); await refresh(); $("#password").value = ""; }
-  catch (error) { gateError(error); }
 });
 $("#admin-nav").addEventListener("click", (event) => { const button = event.target.closest("[data-section]"); if (!button) return; section = button.dataset.section; $("#list-search").value = ""; render(); });
 $("#list-search").addEventListener("input", applyFilters);
 $("#list-filter").addEventListener("change", applyFilters);
 $("#refresh").addEventListener("click", () => refresh().then(() => toast("Dashboard updated")).catch((error) => toast(error.message, true)));
-$("#admin-lock").addEventListener("click", () => { token = ""; sessionStorage.removeItem("qipi:admin-token"); dashboard = null; $("#admin-gate").hidden = false; $("#admin-dashboard").hidden = true; $("#admin-nav").hidden = true; $("#refresh").hidden = true; $("#admin-lock").hidden = true; $("#page-title").textContent = "Qipi Admin"; });
+$("#admin-lock").addEventListener("click", () => { token = ""; session = ""; sessionStorage.removeItem("qipi:admin-token"); sessionStorage.removeItem("qipi:admin-session"); sessionStorage.removeItem("qipi:admin-username"); dashboard = null; $("#admin-gate").hidden = false; $("#admin-dashboard").hidden = true; $("#admin-nav").hidden = true; $("#refresh").hidden = true; $("#admin-lock").hidden = true; $("#admin-identity").textContent = ""; $("#sync-time").textContent = ""; $("#page-title").textContent = "Qipi Admin"; });
 document.addEventListener("click", async (event) => {
   const jump = event.target.closest("[data-jump]"); if (jump) { section = jump.dataset.jump; $("#list-search").value = ""; render(); return; }
   const button = event.target.closest("[data-action]"); if (!button) return;
@@ -131,5 +140,10 @@ document.addEventListener("submit", async (event) => {
   try { await call("/api/admin/quiz/questions", "POST", { question: values.get("question"), answers: [0, 1, 2, 3].map((index) => values.get(`answer${index}`)), correctIndex: Number(values.get("correct")) }); await refresh(); toast("Quiz draft saved"); }
   catch (error) { toast(error.message, true); submit.disabled = false; }
 });
-try { await auth.initialize(); $("#account-form").hidden = !auth.enabled; if (token || auth.user) await refresh(); }
-catch (error) { if (token) { token = ""; sessionStorage.removeItem("qipi:admin-token"); } if (auth.user) gateError(error); }
+if (session || token) refresh().catch((error) => {
+  session = ""; token = "";
+  sessionStorage.removeItem("qipi:admin-session");
+  sessionStorage.removeItem("qipi:admin-username");
+  sessionStorage.removeItem("qipi:admin-token");
+  gateError(error);
+});

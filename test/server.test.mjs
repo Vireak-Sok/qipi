@@ -7,6 +7,28 @@ import { once } from "node:events";
 import { createQipiHandler, createQipiServer } from "../server.mjs";
 import { JsonStore, SupabaseStore } from "../src/store.mjs";
 import { SupabaseAuthVerifier } from "../src/auth.mjs";
+import { hashAdminPassword, createAdminSession, verifyAdminSession } from "../src/server/admin-credentials.mjs";
+
+test("separate admin credentials require a password and produce an expiring session", async () => {
+  const password = "this-is-a-long-admin-test-password";
+  const config = {
+    adminUsername: "qipi-admin",
+    adminPasswordHash: hashAdminPassword(password, "00112233445566778899aabbccddeeff"),
+    secretKey: "isolated-test-signing-key"
+  };
+  const app = await fixture({ config, adminToken: "" });
+  try {
+    assert.equal((await app.request("/api/admin/login", "POST", { username: "qipi-admin", password: "wrong-password" })).status, 401);
+    assert.equal((await app.request("/api/admin/login", "POST", { username: "other", password })).status, 401);
+    const login = await app.request("/api/admin/login", "POST", { username: "qipi-admin", password });
+    assert.equal(login.status, 200);
+    assert.equal(login.body.username, "qipi-admin");
+    assert.equal((await app.request("/api/admin/dashboard", "GET", undefined, { "x-admin-session": login.body.session })).status, 200);
+    assert.equal((await app.request("/api/admin/dashboard", "GET", undefined, { "x-admin-session": `${login.body.session}x` })).status, 401);
+    const expired = createAdminSession("qipi-admin", config, Date.now() - 13 * 60 * 60 * 1000);
+    assert.equal(verifyAdminSession(expired, config), null);
+  } finally { await app.close(); }
+});
 
 async function fixture(options = {}) {
   const directory = await mkdtemp(join(tmpdir(), "qipi-test-"));

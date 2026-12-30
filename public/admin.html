@@ -30,10 +30,9 @@
       <header class="topbar"><div><span class="eyebrow">OPERATIONS</span><h1 id="page-title">Qipi Admin</h1></div><div class="topbar-actions"><span id="sync-time"></span><button id="refresh" type="button" hidden>Refresh data</button></div></header>
       <div id="toast" role="status" aria-live="polite" hidden></div>
       <section id="admin-gate" class="gate card">
-        <div class="gate-icon">✦</div><h2>Manage Qipi</h2><p>Sign in with an allowed Qipi account, or use the private admin token configured on the server.</p>
-        <form id="account-form" hidden><label for="identifier">Email or phone</label><input id="identifier" autocomplete="username" required /><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required /><button class="primary" type="submit">Sign in as admin</button></form>
-        <div class="divider">or use an admin token</div>
-        <form id="token-form"><label for="admin-token">Private admin token</label><input id="admin-token" type="password" autocomplete="off" required /><button class="primary" type="submit">Open dashboard</button></form>
+        <div class="gate-icon">✦</div><h2>Manage Qipi</h2><p>Use your separate admin username and password.</p>
+        <form id="admin-form"><label for="admin-username">Username</label><input id="admin-username" autocomplete="username" required /><label for="admin-password">Password</label><input id="admin-password" type="password" autocomplete="current-password" required /><button class="primary" type="submit">Sign in</button></form>
+        <details class="recovery"><summary>Use recovery token</summary><form id="token-form"><label for="admin-token">Private admin token</label><input id="admin-token" type="password" autocomplete="off" required /><button class="primary" type="submit">Open dashboard</button></form></details>
         <p id="gate-error" class="error" role="alert" hidden></p>
       </section>
       <section id="admin-dashboard" hidden>

@@ -2,6 +2,9 @@ import { randomUUID } from "node:crypto";
 import { HttpError, body, createResponder } from "./http.mjs";
 import { admin } from "./security.mjs";
 import { publicTrip, findTrip } from "./trips.mjs";
+import { createAdminSession, verifyAdminPassword, verifyAdminSession } from "./admin-credentials.mjs";
+
+const loginAttempts = new Map();
 
 function recordAudit(data, actor, action, targetId) {
   data.adminAudit ||= [];
@@ -58,6 +61,11 @@ function dashboard(data) {
 }
 
 async function identifyAdmin({ req, userFor, adminToken, config }) {
+  if (req.headers["x-admin-session"]) {
+    const username = verifyAdminSession(req.headers["x-admin-session"], config);
+    if (!username) throw new HttpError(401, "Admin session expired. Sign in again");
+    return username;
+  }
   if (req.headers["x-admin-token"]) {
     admin(req, adminToken);
     return "private token";
@@ -76,6 +84,25 @@ export async function handleAdminRoutes(context) {
   const { req, res, path, method, store, adminToken, config, userFor } = context;
   if (!path.startsWith("/api/admin/")) return false;
   const respond = createResponder(res);
+  if (path === "/api/admin/login" && method === "POST") {
+    if (!config.adminUsername || !config.adminPasswordHash) throw new HttpError(503, "Admin username and password are not configured");
+    const key = (typeof req.headers["x-real-ip"] === "string" && req.headers["x-real-ip"]) || req.socket?.remoteAddress || "unknown";
+    const now = Date.now();
+    const recent = (loginAttempts.get(key) || []).filter((time) => now - time < 15 * 60_000);
+    if (recent.length >= 5) throw new HttpError(429, "Too many sign-in attempts. Try again later");
+    const input = await body(req);
+    const username = String(input.username || "").trim();
+    const password = input.password;
+    const passwordMatches = verifyAdminPassword(password, config.adminPasswordHash);
+    if (username !== config.adminUsername || !passwordMatches) {
+      recent.push(now);
+      if (loginAttempts.size > 1000) loginAttempts.clear();
+      loginAttempts.set(key, recent);
+      throw new HttpError(401, "Incorrect admin username or password");
+    }
+    loginAttempts.delete(key);
+    return respond(200, { session: createAdminSession(username, config), username });
+  }
   const actor = await identifyAdmin({ req, userFor, adminToken, config });
   const data = method === "GET" ? await store.read() : null;
 

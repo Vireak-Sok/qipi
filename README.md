@@ -27,13 +27,13 @@ This repository includes a **local-only** Supabase Auth test number. It does not
 
 Use `pnpm supabase:stop` to stop the local stack. The local config includes a dummy SMS-provider placeholder so Supabase Auth accepts test OTP requests; do not run `supabase config push` with this test configuration. Live phone verification still needs a real SMS provider configured for the hosted Supabase project.
 
-To enable the admin dashboard, set a private admin token or an allowlist of Supabase Auth user UUIDs:
+To create a separate admin username and password, run:
 
 ```bash
-QIPI_ADMIN_TOKEN='choose-a-long-random-secret' npm run dev
+node scripts/create-admin-credentials.mjs
 ```
 
-Then open [http://127.0.0.1:4173/admin.html](http://127.0.0.1:4173/admin.html). For individual admin sign-in, set `QIPI_ADMIN_USER_IDS` to the comma-separated UUIDs shown in Supabase Authentication → Users. Admin users sign in with their existing Qipi credentials. A private token remains available for recovery, but do not expose it in a public repository or share it with travelers.
+The command writes a random password and its scrypt hash to the git-ignored, owner-only `.admin-credentials.local` file. Set `QIPI_ADMIN_USERNAME` and `QIPI_ADMIN_PASSWORD_HASH` from that file in Vercel or `.env.local`, then open [http://127.0.0.1:4173/admin.html](http://127.0.0.1:4173/admin.html). The browser receives a 12-hour signed admin session after login; it does not store the password. Delete the credentials file after securely saving the password. `QIPI_ADMIN_TOKEN` remains an optional recovery method. Existing `QIPI_ADMIN_USER_IDS` allowlisting is also supported by the API for compatibility.
 
 Run the regression tests and production checks:
 
@@ -52,7 +52,7 @@ The production check starts the actual built Next.js server against disposable, 
 3. Run [0003_qipi_chat.sql](supabase/migrations/0003_qipi_chat.sql) and [0004_qipi_safety.sql](supabase/migrations/0004_qipi_safety.sql) in the SQL Editor. The Safety migration creates private tables for trusted contacts, temporary sharing sessions, and check-ins.
 4. In Supabase, copy the **Project URL**, **publishable API key** (`sb_publishable_...`), and create a **secret API key** (`sb_secret_...`). The publishable key is returned to the browser for Supabase Auth and Storage uploads; the secret key must stay on the server. Both use the `apikey` header, while signed-in user JWTs use `Authorization` ([Supabase API keys](https://supabase.com/docs/guides/getting-started/api-keys)).
 5. Import this GitHub repository into Vercel with the **Next.js** framework preset and the repository root as the Root Directory. Use Node.js **24.x**, `pnpm build` as the build command, and the framework's default output directory. Vercel builds the Next.js App Router pages and API route handlers.
-6. In Vercel project settings, set `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `SUPABASE_PUBLISHABLE_KEY` for Production and Preview, pointing each environment at its intended project. Set `QIPI_ADMIN_USER_IDS` for individual admin sign-in and optionally `QIPI_ADMIN_TOKEN` as a recovery method. Redeploy after adding variables. The CSP derives its allowed Supabase origin from `SUPABASE_URL`; no project URL is hardcoded.
+6. In Vercel project settings, set `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `SUPABASE_PUBLISHABLE_KEY` for Production and Preview, pointing each environment at its intended project. For the separate admin login, set `QIPI_ADMIN_USERNAME` and `QIPI_ADMIN_PASSWORD_HASH` in Production. Optionally set `QIPI_ADMIN_TOKEN` as a recovery method. Redeploy after adding variables. The CSP derives its allowed Supabase origin from `SUPABASE_URL`; no project URL is hardcoded.
 7. In Supabase Authentication → URL Configuration, set the Site URL and an allowed redirect URL to `https://qipi.vercel.app/`. Enable the Phone provider and phone confirmations, then configure a real SMS provider for hosted signups ([Supabase phone sign-in setup](https://supabase.com/docs/guides/auth/phone-login)). Keep the Email provider enabled for existing email accounts. New accounts verify by phone OTP, not email confirmation.
 8. Optionally set `MAPTILER_PUBLIC_KEY` and `OPENROUTESERVICE_API_KEY` in Vercel for destination search and in-app driving directions. Restrict the MapTiler key to Qipi domains; it is public in `/api/config`. Keep the openrouteservice key server-side. MapTiler's free tier is for development or noncommercial use; a commercial production deployment needs an appropriate plan. Without these keys, Safety shows the current position on an OpenStreetMap pilot embed and links to external destination search.
 9. Open the Vercel URL and check `/api/health` for `"storage":"supabase"`, then create an account with a phone number and SMS code, post a test story, and submit a join request from a second account. Check `/admin.html` with an allowed account or your private token.

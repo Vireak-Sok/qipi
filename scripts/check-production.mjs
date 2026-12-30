@@ -5,6 +5,7 @@ import { once } from "node:events";
 import { readFile, access } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { hashAdminPassword } from "../src/server/admin-credentials.mjs";
 
 // Exercise the built application with isolated, disposable Supabase-compatible
 // endpoints. No real account, deployment, or application records are changed.
@@ -17,6 +18,7 @@ const requestedPort = process.argv.find((value) => value.startsWith("--port="))?
 const secretKey = "sb_secret_isolated_production_check";
 const publishableKey = "sb_publishable_isolated_production_check";
 const accessToken = "isolated-production-check-user-token";
+const adminPassword = "isolated-admin-production-password";
 const userId = "11111111-1111-4111-8111-111111111111";
 const imageId = "22222222-2222-4222-8222-222222222222";
 let row = { version: 0, data: { trips: [], joinRequests: [], routeUpdates: [], reports: [], events: [], likes: [], follows: [], media: [] } };
@@ -72,7 +74,9 @@ const child = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start
   env: {
     ...process.env, NODE_ENV: "production", VERCEL: "1",
     SUPABASE_URL: supabaseUrl, SUPABASE_SECRET_KEY: secretKey,
-    SUPABASE_PUBLISHABLE_KEY: publishableKey
+    SUPABASE_PUBLISHABLE_KEY: publishableKey,
+    QIPI_ADMIN_USERNAME: "qipi-admin",
+    QIPI_ADMIN_PASSWORD_HASH: hashAdminPassword(adminPassword, "00112233445566778899aabbccddeeff")
   },
   stdio: ["ignore", "pipe", "pipe"]
 });
@@ -98,6 +102,14 @@ try {
   }
   const adminWithoutCredentials = await fetch(base + "/api/admin/dashboard");
   assert.ok(adminWithoutCredentials.status >= 400, "Admin data must require credentials");
+  const adminLogin = await fetch(base + "/api/admin/login", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ username: "qipi-admin", password: adminPassword })
+  });
+  assert.equal(adminLogin.status, 200, "Separate admin sign-in works in production");
+  const adminSession = (await adminLogin.json()).session;
+  const adminDashboard = await fetch(base + "/api/admin/dashboard", { headers: { "x-admin-session": adminSession } });
+  assert.equal(adminDashboard.status, 200, "Signed-in admin can access dashboard");
   const config = await (await fetch(base + "/api/config")).json();
   assert.equal(config.authEnabled, true);
   assert.equal(config.supabaseUrl, supabaseUrl);

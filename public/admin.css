@@ -1,5 +1,6 @@
 [hidden]{display:none!important}
 .recovery{margin-top:22px;border-top:1px solid #e1e9e6;padding-top:16px}.recovery summary{cursor:pointer;color:#396d6b;font-size:12px;font-weight:700}.recovery form{margin-top:15px}
+.quiz-form textarea{width:100%;padding:12px 13px;border:1px solid #cfded9;border-radius:10px;background:#f9fbfa;resize:vertical;font:inherit}.form-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.form-two label{display:grid;gap:7px}.question-picker{border:1px solid #dce7e3;border-radius:11px;padding:12px;display:grid;gap:8px;max-height:220px;overflow:auto}.question-picker legend{font-size:12px;font-weight:700;padding:0 5px}.question-picker label{display:flex;gap:8px;align-items:flex-start;font-size:13px;font-weight:500}.question-picker input{width:auto;margin-top:3px;accent-color:#14636a}.question-picker p{padding:6px}.form-actions{display:flex;gap:8px}.form-actions button:not(.primary){border:1px solid #cddfdb;background:#fff;border-radius:10px;padding:10px 15px}.participant-panel{margin-top:17px}.participant-panel>.row{margin:0 -20px}.participant-panel>.row:first-of-type{margin-top:12px}@media(max-width:520px){.form-two{grid-template-columns:1fr}}
 
 :root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17312f;background:#f4f7f5;font-synthesis:none}
 *{box-sizing:border-box}
@@ -66,6 +67,21 @@ nav button:hover,nav button.active{background:#255a5a;color:white}
 .quiz-form h2{margin:0;font-size:17px}
 .quiz-form p{margin:0;color:#6d8782;font-size:12px}
 .quiz-form input[type=radio]{width:auto;accent-color:#14636a}
+.quiz-form input[type=checkbox]{width:auto;accent-color:#14636a}
+.quiz-form textarea{width:100%;padding:12px 13px;border:1px solid #cfded9;border-radius:10px;background:#f9fbfa;font:inherit;resize:vertical}
+.form-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form-two label{display:grid;gap:6px}
+.question-picker{border:1px solid #dbe6e2;border-radius:10px;padding:12px;max-height:300px;overflow:auto}
+.question-picker legend{font-size:12px;font-weight:700;padding:0 6px}
+.question-picker label{display:flex;align-items:flex-start;gap:10px;padding:8px 0;margin:0;font-weight:500;line-height:1.35}
+.question-picker label+label{border-top:1px solid #e9efed}
+.question-picker label input{margin-top:2px;flex:none}
+.form-actions{display:flex;gap:8px;align-items:center}
+.form-actions button:not(.primary){border:1px solid #cfded9;background:#fff;border-radius:10px;padding:12px 17px}
+.campaign-tabs{display:flex;gap:7px;margin-bottom:16px;border-bottom:1px solid #dbe6e2;padding-bottom:8px}
+.campaign-tabs button{border:0;background:transparent;color:#617c78;border-radius:8px;padding:10px 14px;font-weight:700}
+.campaign-tabs button.active{background:#e5f3ef;color:#14636a}
+.participant-panel{margin-top:16px}
 .answer-line{display:flex;align-items:center;gap:9px}
 .quiz-form .primary{justify-self:start}
 #toast{position:fixed;z-index:9;right:24px;bottom:25px;border-radius:10px;background:#173d3d;color:white;padding:13px 17px;box-shadow:0 10px 30px #173d3d35;max-width:360px;font-size:13px}
@@ -90,5 +106,6 @@ nav button:hover,nav button.active{background:#255a5a;color:white}
 .row{align-items:flex-start;flex-direction:column}
 .row-actions{justify-content:flex-start}
 .gate{margin:6vh auto}
+.form-two{grid-template-columns:1fr}
 }
 

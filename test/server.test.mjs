@@ -8,6 +8,7 @@ import { createQipiHandler, createQipiServer } from "../server.mjs";
 import { JsonStore, SupabaseStore } from "../src/store.mjs";
 import { SupabaseAuthVerifier } from "../src/auth.mjs";
 import { hashAdminPassword, createAdminSession, verifyAdminSession } from "../src/server/admin-credentials.mjs";
+import { todayInCambodia } from "../public/js/shared.js";
 
 test("separate admin credentials require a password and produce an expiring session", async () => {
   const password = "this-is-a-long-admin-test-password";
@@ -334,5 +335,52 @@ test("admin dashboard controls public posts and comments without exposing privat
     assert.equal(after.body.audit.length, 3);
     assert.equal((await app.request(`/api/admin/people/${memberId}/status`, "POST", { suspended: true }, moderator)).status, 200);
     assert.equal((await app.request("/api/me", "GET", undefined, owner)).status, 403);
+  } finally { await app.close(); }
+});
+
+test("quiz campaign schedules one daily answer per member and exports participation", async () => {
+  const memberId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+  const app = await fixture({ authVerifier: { verify: async (token) => token === "quiz-member" ? { id: memberId, displayName: "Quiz Member" } : null } });
+  const adminHeaders = { "x-admin-token": "test-admin-secret" };
+  const memberHeaders = { authorization: "Bearer quiz-member" };
+  try {
+    const question = await app.request("/api/admin/quiz/questions", "POST", {
+      question: "What does a red traffic light mean?",
+      answers: ["Stop", "Speed up", "Turn only", "Keep going"], correctIndex: 0
+    }, adminHeaders);
+    assert.equal(question.status, 201);
+    const questionId = question.body.question.id;
+    assert.equal((await app.request(`/api/admin/quiz/questions/${questionId}/status`, "POST", { status: "published" }, adminHeaders)).status, 200);
+    const today = todayInCambodia();
+    const created = await app.request("/api/admin/campaigns", "POST", {
+      type: "quiz", title: "Road safety week", description: "One question each day", startDate: today,
+      endDate: today, questionIds: [questionId], minParticipationDays: 1
+    }, adminHeaders);
+    assert.equal(created.status, 201);
+    const campaignId = created.body.campaign.id;
+    assert.equal((await app.request(`/api/admin/campaigns/${campaignId}/status`, "POST", { status: "published" }, adminHeaders)).status, 200);
+    const publicList = await app.request("/api/campaigns");
+    assert.equal(publicList.status, 200);
+    assert.equal(publicList.body.campaigns[0].phase, "active");
+    assert.equal(publicList.body.campaigns[0].question.question, "What does a red traffic light mean?");
+    assert.equal(JSON.stringify(publicList.body).includes("correctIndex"), false);
+    assert.equal((await app.request(`/api/campaigns/${campaignId}/answer`, "POST", { answerIndex: 0 })).status, 401);
+    const answered = await app.request(`/api/campaigns/${campaignId}/answer`, "POST", { answerIndex: 0 }, memberHeaders);
+    assert.equal(answered.status, 201);
+    assert.equal(answered.body.correct, true);
+    assert.equal(answered.body.campaign.qualified, true);
+    assert.equal((await app.request(`/api/campaigns/${campaignId}/answer`, "POST", { answerIndex: 1 }, memberHeaders)).status, 409);
+    const mine = await app.request("/api/campaigns", "GET", undefined, memberHeaders);
+    assert.equal(mine.body.campaigns[0].question, null);
+    assert.equal(mine.body.campaigns[0].participatedDays, 1);
+    const participants = await app.request(`/api/admin/campaigns/${campaignId}/participants`, "GET", undefined, adminHeaders);
+    assert.equal(participants.body.participants.length, 1);
+    assert.equal(participants.body.participants[0].userId, memberId);
+    const exportResponse = await fetch(`${app.base}/api/admin/campaigns/${campaignId}/participants.csv`, { headers: adminHeaders });
+    assert.equal(exportResponse.status, 200);
+    assert.match(exportResponse.headers.get("content-disposition"), /attachment/);
+    assert.match(await exportResponse.text(), new RegExp(memberId));
+    assert.equal((await app.request(`/api/admin/campaigns/${campaignId}/status`, "POST", { status: "archived" }, adminHeaders)).status, 200);
+    assert.equal((await app.request("/api/campaigns")).body.campaigns.length, 0);
   } finally { await app.close(); }
 });

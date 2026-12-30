@@ -1,6 +1,6 @@
 // Shared URL contract for Next routing, navigation, and client links.
 export const PAGE_PATHS = Object.freeze({
-  feed: "/feed", explore: "/explore", trips: "/trips", saved: "/saved",
+  feed: "/feed", explore: "/explore", campaigns: "/campaigns", trips: "/trips", saved: "/saved",
   settings: "/settings", "account-settings": "/settings/account", messages: "/messages", notifications: "/notifications", safety: "/explore", "safety-live": "/safety/live", "search-results": "/search", entry: "/", signup: "/signup"
 });
 export const RESERVED_SEGMENTS = new Set([

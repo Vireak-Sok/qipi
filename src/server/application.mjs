@@ -16,8 +16,9 @@ import { handleMapRoutes } from "./map-routes.mjs";
 import { handleExploreAiRoutes } from "./explore-ai-routes.mjs";
 import { handleNotificationsRoutes } from "./notifications-routes.mjs";
 import { handleAdminRoutes } from "./admin-routes.mjs";
+import { handleCampaignRoutes } from "./campaign-routes.mjs";
 
-const routeHandlers = [handleAdminRoutes, handleAccountsRoutes, handleTripsRoutes, handleCommunityRoutes, handleMessagesRoutes, handleSafetyRoutes, handleMapRoutes, handleExploreAiRoutes, handleNotificationsRoutes];
+const routeHandlers = [handleAdminRoutes, handleCampaignRoutes, handleAccountsRoutes, handleTripsRoutes, handleCommunityRoutes, handleMessagesRoutes, handleSafetyRoutes, handleMapRoutes, handleExploreAiRoutes, handleNotificationsRoutes];
 
 const defaultDataFile = join(process.cwd(), "data", "store.json");
 const defaultPublicDir = join(process.cwd(), "public");

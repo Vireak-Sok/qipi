@@ -15,6 +15,7 @@ import { createTripCard } from "./js/trip-card.js";
 import { createAppState } from "./js/state.js";
 import { createSafetyController } from "./js/safety.js";
 import { createPwaController } from "./js/pwa.js";
+import { createCampaignController } from "./js/campaigns.js";
 import { isValidUsername, normalizeUsername } from "./js/route-config.js";
 
 // Application state and shared helpers.
@@ -45,6 +46,7 @@ const { showDialogLoading, renderDialogError, renderSettingsAccountLoading, skel
 const { api, event } = createApiClient({ auth, state, t });
 const safety = createSafetyController({ api, auth, setPageView, toast, openAuth });
 const pwa = createPwaController({ t, toast });
+const { openCampaignsPage, renderLoading: renderCampaignsLoading } = createCampaignController({ api, auth, setPageView, toast, openAuth });
 const { appMediaUrl, storagePublicUrl, avatarContents, uploadImage } = createMediaClient({ auth, t });
 const tripCardMarkup = createTripCard({ state, t, label, dateParts, dateLabel, routeFor, avatarContents, appMediaUrl });
 const { renderRoutes, renderFilter, syncSearchFilterControls, renderTrips, loadTrips, openFeedPage, openExplorePage, openTripsPage, renderFeedLoading, loadFeedData } = createFeedController({
@@ -79,6 +81,7 @@ let entryReturnView = "feed";
 async function restoreEntryReturnView() {
   if (entryReturnView === "saved") await openSavedTrips();
   else if (entryReturnView === "explore") await openExplorePage();
+  else if (entryReturnView === "campaigns") await openCampaignsPage();
   else if (entryReturnView === "search-results") {
     setPageView("search-results");
     renderSearchResultsLoading();
@@ -476,6 +479,7 @@ function setPageView(view, { preserveUrl = false } = {}) {
   const isSettings = view === "settings";
   const isAccountSettings = view === "account-settings";
   const isExplore = view === "explore";
+  const isCampaigns = view === "campaigns";
   const isSearchResults = view === "search-results";
   const isSignup = view === "signup";
   const isProfile = view === "profile";
@@ -509,6 +513,7 @@ function setPageView(view, { preserveUrl = false } = {}) {
   if (isSearchResults) syncSearchFilterControls();
   document.querySelectorAll('.rail-nav [data-page-view="feed"], .mobile-nav [data-page-view="feed"]').forEach((item) => item.classList.toggle("active", view === "feed"));
   document.querySelectorAll('.rail-nav [data-page-view="explore"], .mobile-nav [data-page-view="explore"]').forEach((item) => item.classList.toggle("active", isExplore));
+  document.querySelectorAll('.rail-nav [data-page-view="campaigns"]').forEach((item) => item.classList.toggle("active", isCampaigns));
   document.querySelectorAll('.rail-nav [data-page-view="trips"], .mobile-nav [data-page-view="trips"]').forEach((item) => item.classList.toggle("active", view === "trips"));
   document.querySelectorAll('.rail-nav [data-page-view="messages"], .mobile-nav [data-page-view="messages"]').forEach((item) => item.classList.toggle("active", isMessages));
   document.querySelectorAll('.rail-nav [data-action="open-settings"], .mobile-nav [data-action="open-settings"]').forEach((item) => item.classList.toggle("active", isSettings || isAccountSettings));
@@ -517,7 +522,7 @@ function setPageView(view, { preserveUrl = false } = {}) {
     else item.removeAttribute("aria-current");
   });
   document.querySelectorAll(".feed-column > :not(#entry-view):not(#settings-view):not(#account-settings-view):not(#profile-view):not(#signup-view):not(#notifications-view):not(#safety-view)").forEach((section) => {
-    section.hidden = isEntry || isSettings || isAccountSettings || isProfile || isSignup || isMessages || isNotifications || isSafety || (section.id === "home-search" && view !== "feed") || (section.id === "routes" && !isExplore) || (isExplore && section.id !== "routes") || (section.id === "search-results-view" && !isSearchResults) || (isSearchResults && section.id !== "search-results-view");
+    section.hidden = isEntry || isSettings || isAccountSettings || isProfile || isSignup || isMessages || isNotifications || isSafety || (section.id === "home-search" && view !== "feed") || (section.id === "routes" && !isExplore) || (isExplore && section.id !== "routes") || (section.id === "search-results-view" && !isSearchResults) || (isSearchResults && section.id !== "search-results-view") || (section.id === "campaigns-view" && !isCampaigns) || (isCampaigns && section.id !== "campaigns-view");
   });
   if (view === "feed") $("#home-search")?.classList.remove("is-hidden");
   $("#entry-view").hidden = !isEntry;
@@ -629,6 +634,7 @@ async function navigateToView(view) {
     return openFeedPage();
   }
   if (view === "explore") return openExplorePage();
+  if (view === "campaigns") return openCampaignsPage();
   if (view === "trips") return openTripsPage();
   if (view === "saved") return openSavedTrips();
   if (view === "settings") return openSettings();
@@ -727,6 +733,7 @@ async function restoreBrowserLocation() {
       if (auth.user) await refreshChatNotifications();
     }
     else if (view === "explore") await openExplorePage();
+    else if (view === "campaigns") await openCampaignsPage();
     else if (view === "trips") await openTripsPage();
     else if (view === "signup") setPageView("signup", { preserveUrl: true });
     else if (view === "safety-live") await safety.openLive();
@@ -1511,6 +1518,10 @@ document.addEventListener("click", async (eventTarget) => {
   }
   if (action === "notifications-back") {
     await goBackOrNavigate(state.notificationReturnView || "feed");
+    return;
+  }
+  if (action === "campaigns-back") {
+    await goBackOrNavigate("feed");
     return;
   }
   if (action === "mark-notifications-read") {
@@ -2535,6 +2546,7 @@ async function initialize() {
       if (entryReturnView === "feed") renderFeedLoading();
       else if (entryReturnView === "trips") renderTripListLoading("#trip-list", 2);
       else if (entryReturnView === "search-results") renderSearchResultsLoading();
+      else if (entryReturnView === "campaigns") renderCampaignsLoading();
       else if (entryReturnView === "saved") renderTripListLoading("#trip-list", 2);
     }
   }
@@ -2581,6 +2593,7 @@ async function initialize() {
       else if (entryReturnView === "messages" && auth.user) await openMessages(state.conversationId);
       else if (entryReturnView === "safety-live") await safety.openLive();
       else if (entryReturnView === "explore") await openExplorePage();
+      else if (entryReturnView === "campaigns") await openCampaignsPage();
       else if (["feed", "trips", "search-results"].includes(entryReturnView)) {
         await loadFeedData();
         if (entryReturnView === "search-results") await loadSearchResults({ loadPosts: false });

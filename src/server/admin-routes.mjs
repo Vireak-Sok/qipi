@@ -3,6 +3,9 @@ import { HttpError, body, createResponder } from "./http.mjs";
 import { admin } from "./security.mjs";
 import { publicTrip, findTrip } from "./trips.mjs";
 import { createAdminSession, verifyAdminPassword, verifyAdminSession } from "./admin-credentials.mjs";
+import { text, optionalText, dateField } from "./validation.mjs";
+import { todayInCambodia } from "../../public/js/shared.js";
+import { campaignDuration, campaignPhase } from "./campaigns.mjs";
 
 const loginAttempts = new Map();
 
@@ -17,6 +20,20 @@ function eventCounts(events) {
     counts[event.type] = (counts[event.type] || 0) + 1;
     return counts;
   }, {});
+}
+
+function campaignAdminSummary(campaign, data) {
+  const daysByUser = new Map();
+  for (const item of data.campaignParticipations || []) {
+    if (item.campaignId !== campaign.id) continue;
+    if (!daysByUser.has(item.userId)) daysByUser.set(item.userId, new Set());
+    daysByUser.get(item.userId).add(item.date);
+  }
+  return {
+    participantsCount: daysByUser.size,
+    attemptsCount: [...daysByUser.values()].reduce((total, days) => total + days.size, 0),
+    qualifiedCount: [...daysByUser.values()].filter((days) => days.size >= (campaign.settings?.minParticipationDays || 1)).length
+  };
 }
 
 function dashboard(data) {
@@ -56,8 +73,51 @@ function dashboard(data) {
       nickname: request.nickname || request.displayName || "Traveler"
     })),
     quizQuestions: [...(data.quizQuestions || [])],
+    campaigns: [...(data.campaigns || [])].reverse().map((campaign) => ({
+      ...campaign, phase: campaignPhase(campaign),
+      ...campaignAdminSummary(campaign, data)
+    })),
     audit: (data.adminAudit || []).slice(0, 100)
   };
+}
+
+function campaignFields(input, data) {
+  if (input.type !== "quiz") throw new HttpError(400, "Only quiz campaigns are available now");
+  const title = text(input.title, "title", 5, 100);
+  const description = optionalText(input.description, "description", 500);
+  const startDate = dateField(input.startDate, "startDate", { future: true });
+  const endDate = dateField(input.endDate, "endDate");
+  const duration = campaignDuration(startDate, endDate);
+  if (duration < 1 || duration > 365) throw new HttpError(400, "Campaign must run for 1–365 days");
+  const questionIds = Array.isArray(input.questionIds) ? input.questionIds : [];
+  if (questionIds.length < 1 || questionIds.length > 30 || new Set(questionIds).size !== questionIds.length ||
+      questionIds.some((id) => typeof id !== "string" || !(data.quizQuestions || []).some((question) => question.id === id && question.status === "published"))) {
+    throw new HttpError(400, "Choose 1–30 ready quiz questions");
+  }
+  const minParticipationDays = Number(input.minParticipationDays);
+  if (!Number.isInteger(minParticipationDays) || minParticipationDays < 1 || minParticipationDays > duration) {
+    throw new HttpError(400, "Participation goal must fit within the campaign dates");
+  }
+  return { type: "quiz", title, description, startDate, endDate, settings: { questionIds, minParticipationDays } };
+}
+
+function participantRows(campaign, data) {
+  const profiles = new Map((data.profiles || []).map((item) => [item.id, item]));
+  const questions = new Map((data.quizQuestions || []).map((item) => [item.id, item]));
+  return (data.campaignParticipations || []).filter((item) => item.campaignId === campaign.id)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    .map((item) => ({
+      id: item.id, userId: item.userId, username: profiles.get(item.userId)?.username || "",
+      displayName: profiles.get(item.userId)?.displayName || "Traveler", date: item.date,
+      question: questions.get(item.questionId)?.question || "Question unavailable",
+      answerIndex: item.answerIndex, correct: Boolean(item.correct), createdAt: item.createdAt
+    }));
+}
+
+function csvValue(value) {
+  let valueText = String(value ?? "");
+  if (/^[=+\-@\t\r]/.test(valueText)) valueText = `'${valueText}`;
+  return `"${valueText.replaceAll('"', '""')}"`;
 }
 
 async function identifyAdmin({ req, userFor, adminToken, config }) {
@@ -114,6 +174,68 @@ export async function handleAdminRoutes(context) {
     trips: data.trips.filter((item) => !item.hidden).map((trip) => publicTrip(trip, data)),
     eventCounts: eventCounts(data.events)
   });
+
+  if (path === "/api/admin/campaigns" && method === "POST") {
+    const input = await body(req);
+    const campaign = await store.mutate((current) => {
+      const fields = campaignFields(input, current);
+      const record = { id: randomUUID(), ...fields, status: "draft", createdAt: new Date().toISOString() };
+      current.campaigns ||= [];
+      current.campaigns.push(record);
+      recordAudit(current, actor, "Create quiz campaign draft", record.id);
+      return record;
+    });
+    return respond(201, { campaign });
+  }
+
+  let campaignMatch = /^\/api\/admin\/campaigns\/([0-9a-f-]{36})$/i.exec(path);
+  if (campaignMatch && method === "PATCH") {
+    const input = await body(req);
+    const campaign = await store.mutate((current) => {
+      const record = (current.campaigns || []).find((item) => item.id === campaignMatch[1]);
+      if (!record) throw new HttpError(404, "Campaign not found");
+      if (record.status !== "draft") throw new HttpError(409, "Only draft campaigns can be edited");
+      Object.assign(record, campaignFields(input, current));
+      recordAudit(current, actor, "Edit quiz campaign draft", record.id);
+      return record;
+    });
+    return respond(200, { campaign });
+  }
+  campaignMatch = /^\/api\/admin\/campaigns\/([0-9a-f-]{36})\/status$/i.exec(path);
+  if (campaignMatch && method === "POST") {
+    const input = await body(req);
+    if (!["published", "archived"].includes(input.status)) throw new HttpError(400, "Invalid campaign status");
+    await store.mutate((current) => {
+      const campaign = (current.campaigns || []).find((item) => item.id === campaignMatch[1]);
+      if (!campaign) throw new HttpError(404, "Campaign not found");
+      if (input.status === "published") {
+        if (campaign.status !== "draft" || campaign.endDate < todayInCambodia()) throw new HttpError(409, "This draft cannot be published");
+        campaignFields({ ...campaign, questionIds: campaign.settings.questionIds, minParticipationDays: campaign.settings.minParticipationDays }, current);
+        campaign.publishedAt = new Date().toISOString();
+      } else if (campaign.status !== "published") throw new HttpError(409, "Only published campaigns can be archived");
+      campaign.status = input.status;
+      recordAudit(current, actor, `Set campaign ${input.status}`, campaign.id);
+    });
+    return respond(200, { ok: true });
+  }
+  campaignMatch = /^\/api\/admin\/campaigns\/([0-9a-f-]{36})\/participants(?:\.csv)?$/i.exec(path);
+  if (campaignMatch && method === "GET") {
+    const campaign = (data.campaigns || []).find((item) => item.id === campaignMatch[1]);
+    if (!campaign) throw new HttpError(404, "Campaign not found");
+    const participants = participantRows(campaign, data);
+    if (path.endsWith(".csv")) {
+      const fields = ["userId", "username", "displayName", "date", "question", "answerIndex", "correct", "createdAt"];
+      const csv = [fields.join(","), ...participants.map((item) => fields.map((field) => csvValue(item[field])).join(","))].join("\r\n") + "\r\n";
+      res.writeHead(200, {
+        "content-type": "text/csv; charset=utf-8", "cache-control": "no-store",
+        "content-disposition": `attachment; filename="qipi-campaign-${campaign.id}-participants.csv"`,
+        "x-content-type-options": "nosniff"
+      });
+      res.end(csv);
+      return true;
+    }
+    return respond(200, { participants });
+  }
 
   let match = matchAction(path, "posts");
   if (match && method === "POST") {

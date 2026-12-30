@@ -1,0 +1,43 @@
+.campaigns-page { min-width: 0; }
+.campaigns-intro { margin: 16px 0 20px; color: var(--text-muted, #657c7c); font-size: 14px; line-height: 1.55; }
+.campaigns-content { display: grid; gap: 16px; padding-bottom: 24px; }
+.campaign-card, .campaign-empty { padding: 20px; border: 1px solid var(--border-soft); border-radius: 16px; background: var(--surface-card); }
+.campaign-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.campaign-type, .campaign-phase { font-size: 11px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; color: var(--brand-strong); }
+.campaign-phase { padding: 5px 9px; border-radius: 999px; background: var(--surface-selected); }
+.campaign-card h2, .campaign-empty h2 { margin: 15px 0 7px; font-size: 19px; line-height: 1.3; color: var(--text-primary); }
+.campaign-description, .campaign-empty p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--text-muted, #657c7c); }
+.campaign-dates { margin: 12px 0 0; font-size: 12px; color: var(--text-muted, #657c7c); }
+.campaign-progress { display: flex; align-items: baseline; gap: 8px; margin-top: 18px; padding: 12px; border-radius: 10px; background: var(--surface-selected); font-size: 12px; }
+.campaign-progress strong { font-size: 14px; color: var(--text-primary); }
+.campaign-progress span { color: var(--text-muted, #657c7c); }
+.campaign-question { margin-top: 19px; padding-top: 18px; border-top: 1px solid var(--border-soft); }
+.campaign-question h3 { margin: 0 0 7px; font-size: 12px; color: var(--brand-strong); text-transform: uppercase; letter-spacing: .05em; }
+.campaign-question p { margin: 0 0 15px; font-size: 16px; font-weight: 650; line-height: 1.45; }
+.campaign-answers { display: grid; gap: 9px; margin-bottom: 16px; }
+.campaign-answer { display: flex; gap: 11px; align-items: center; min-height: 46px; padding: 10px 12px; border: 1px solid var(--border-soft); border-radius: 10px; cursor: pointer; }
+.campaign-answer:has(input:checked) { border-color: var(--brand-strong); background: var(--surface-selected); }
+.campaign-answer input { accent-color: var(--brand-strong); }
+.campaign-answer span { font-size: 14px; }
+.campaign-result { display: grid; gap: 3px; margin-top: 18px; padding: 14px; border-radius: 10px; background: var(--surface-selected); }
+.campaign-result.correct strong { color: var(--brand-strong); }
+.campaign-result span, .campaign-gate p, .campaign-muted { font-size: 13px; color: var(--text-muted, #657c7c); }
+.campaign-gate { margin-top: 18px; }
+.campaign-gate p { margin: 0 0 12px; }
+.campaign-empty { text-align: center; padding: 34px 20px; }
+.campaign-empty h2 { margin-top: 0; }
+.campaign-skeleton { display: grid; gap: 12px; padding: 20px; min-height: 260px; border: 1px solid var(--border-soft); border-radius: 16px; background: var(--surface-card); }
+.campaign-skeleton i { display: block; height: 20px; border-radius: 7px; background: var(--surface-selected); animation: campaign-pulse 1.5s ease-in-out infinite alternate; }
+.campaign-skeleton i:nth-child(1) { width: 26%; height: 12px; }
+.campaign-skeleton i:nth-child(2) { width: 60%; height: 27px; }
+.campaign-skeleton i:nth-child(3) { width: 90%; }
+.campaign-skeleton i:nth-child(4) { width: 45%; }
+@keyframes campaign-pulse { to { opacity: .5; } }
+.campaign-feed-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; padding: 14px 16px; border: 1px solid var(--border-soft); border-radius: 13px; background: var(--surface-card); color: var(--text-primary); text-decoration: none; }
+.campaign-feed-link span { display: grid; gap: 2px; }
+.campaign-feed-link strong { font-size: 13px; }
+.campaign-feed-link small { font-size: 11px; color: var(--text-muted, #657c7c); }
+.campaign-feed-link .heroicon { width: 18px; height: 18px; color: var(--brand-strong); }
+.rail-campaigns { display: block; padding: 12px 16px; font-size: 13px; font-weight: 650; }
+.rail-campaigns.active { color: var(--brand-strong); }
+@media (max-width: 700px) { .campaign-card { padding: 16px; } .campaign-progress { flex-wrap: wrap; } .rail-campaigns { display: none; } }

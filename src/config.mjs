@@ -17,6 +17,7 @@ export function readRuntimeConfig(env = process.env) {
     geminiApiKey: (env.GEMINI_API_KEY || "").trim(),
     geminiModel: (env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim(),
     adminToken: env.QIPI_ADMIN_TOKEN || "",
+    adminUserIds: (env.QIPI_ADMIN_USER_IDS || "").split(",").map((id) => id.trim()).filter(Boolean),
     hosted: Boolean(env.VERCEL)
   };
 }

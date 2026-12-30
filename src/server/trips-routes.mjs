@@ -70,7 +70,7 @@ export async function handleTripsRoutes({ req, res, path, method, url, store, us
   if (commentsMatch && method === "GET") {
     const data = await store.read();
     const trip = findTrip(data, commentsMatch[1]);
-    const comments = (data.comments || []).filter((comment) => comment.tripId === trip.id);
+    const comments = (data.comments || []).filter((comment) => comment.tripId === trip.id && !comment.hidden);
     const repliesByComment = new Map();
     for (const comment of comments) {
       if (!comment.parentCommentId) continue;
@@ -98,7 +98,7 @@ export async function handleTripsRoutes({ req, res, path, method, url, store, us
     const comment = await store.mutate((data) => {
       const trip = findTrip(data, commentsMatch[1]);
       data.comments ||= [];
-      const parent = parentCommentId ? data.comments.find((item) => item.id === parentCommentId && item.tripId === trip.id && !item.parentCommentId) : null;
+      const parent = parentCommentId ? data.comments.find((item) => item.id === parentCommentId && item.tripId === trip.id && !item.parentCommentId && !item.hidden) : null;
       if (parentCommentId && !parent) throw new HttpError(404, "Comment not found");
       const profile = user ? (data.profiles || []).find((item) => item.id === user.id) : null;
       const authorName = profile?.displayName || user?.displayName || "Traveler";
@@ -117,7 +117,7 @@ export async function handleTripsRoutes({ req, res, path, method, url, store, us
       }
       return {
         comment: { ...record, replies: [] },
-        commentsCount: data.comments.filter((item) => item.tripId === trip.id).length
+        commentsCount: data.comments.filter((item) => item.tripId === trip.id && !item.hidden).length
       };
     });
     return respond(201, comment);

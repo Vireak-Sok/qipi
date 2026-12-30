@@ -15,8 +15,9 @@ import { handleSafetyRoutes } from "./safety-routes.mjs";
 import { handleMapRoutes } from "./map-routes.mjs";
 import { handleExploreAiRoutes } from "./explore-ai-routes.mjs";
 import { handleNotificationsRoutes } from "./notifications-routes.mjs";
+import { handleAdminRoutes } from "./admin-routes.mjs";
 
-const routeHandlers = [handleAccountsRoutes, handleTripsRoutes, handleCommunityRoutes, handleMessagesRoutes, handleSafetyRoutes, handleMapRoutes, handleExploreAiRoutes, handleNotificationsRoutes];
+const routeHandlers = [handleAdminRoutes, handleAccountsRoutes, handleTripsRoutes, handleCommunityRoutes, handleMessagesRoutes, handleSafetyRoutes, handleMapRoutes, handleExploreAiRoutes, handleNotificationsRoutes];
 
 const defaultDataFile = join(process.cwd(), "data", "store.json");
 const defaultPublicDir = join(process.cwd(), "public");
@@ -45,14 +46,19 @@ export function createQipiHandler({
       if (required) throw new HttpError(401, "Sign in to continue");
       return null;
     }
+    let user;
     try {
-      const user = await authVerifier.verify(header.slice(7));
-      if (!user) throw new HttpError(401, "Your session has expired. Sign in again");
-      return user;
+      user = await authVerifier.verify(header.slice(7));
     } catch (error) {
       if (error instanceof HttpError) throw error;
       throw new HttpError(503, "Sign-in service is unavailable");
     }
+    if (!user) throw new HttpError(401, "Your session has expired. Sign in again");
+    const data = await store.read();
+    if ((data.accountFlags || []).some((flag) => flag.userId === user.id && flag.suspended)) {
+      throw new HttpError(403, "This account is temporarily suspended");
+    }
+    return user;
   }
 
   function limitWrites(req) {

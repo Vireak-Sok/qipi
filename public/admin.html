@@ -1,34 +1,46 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#183d38" />
-    <title>Qipi — Moderation</title>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/styles.css" />
-    <script type="module" src="/admin.js"></script>
-  </head>
-  <body class="admin-body">
-    <header class="site-header"><div class="shell header-inner"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><span></span><span></span></span><span class="brand-word">qi<span>pi</span></span></a><a class="button button-ghost" href="/"><svg class="heroicon" aria-hidden="true"><use href="/icons.svg#arrow-left"></use></svg>Back to Qipi</a></div></header>
-    <main class="shell admin-main">
-      <p class="section-kicker">LOCAL DEMO / ADMIN</p>
-      <h1>Moderation desk</h1>
-      <p class="section-subtitle">Review route notes and reports before they affect the public trip board.</p>
-      <form id="admin-login" class="admin-card" style="max-width:480px;margin-top:28px">
-        <h2>Enter your local admin token</h2>
-        <div class="field"><label for="admin-token">Admin token</label><input id="admin-token" type="password" autocomplete="off" required /></div>
-        <button class="button button-primary" type="submit">Open moderation <svg class="heroicon" aria-hidden="true"><use href="/icons.svg#arrow-right"></use></svg></button>
-        <p id="admin-login-error" class="error-message" role="alert"></p>
-      </form>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f4f7f5" />
+  <title>Qipi Admin</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/admin.css" />
+  <script type="module" src="/admin.js"></script>
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/feed" aria-label="Qipi home"><span class="brand-mark">✦</span><span>qipi</span><small>Admin</small></a>
+      <nav id="admin-nav" aria-label="Admin sections" hidden>
+        <button data-section="overview" class="active">Overview</button>
+        <button data-section="posts">Posts</button>
+        <button data-section="comments">Comments</button>
+        <button data-section="people">People</button>
+        <button data-section="reports">Reports</button>
+        <button data-section="updates">Route notes</button>
+        <button data-section="requests">Join requests</button>
+        <button data-section="quiz">Quiz bank</button>
+        <button data-section="audit">Action log</button>
+      </nav>
+      <div class="sidebar-foot"><a href="/feed">← Open Qipi</a><span id="admin-identity"></span><button id="admin-lock" type="button" hidden>Lock admin</button></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div><span class="eyebrow">OPERATIONS</span><h1 id="page-title">Qipi Admin</h1></div><div class="topbar-actions"><span id="sync-time"></span><button id="refresh" type="button" hidden>Refresh data</button></div></header>
+      <div id="toast" role="status" aria-live="polite" hidden></div>
+      <section id="admin-gate" class="gate card">
+        <div class="gate-icon">✦</div><h2>Manage Qipi</h2><p>Sign in with an allowed Qipi account, or use the private admin token configured on the server.</p>
+        <form id="account-form" hidden><label for="identifier">Email or phone</label><input id="identifier" autocomplete="username" required /><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required /><button class="primary" type="submit">Sign in as admin</button></form>
+        <div class="divider">or use an admin token</div>
+        <form id="token-form"><label for="admin-token">Private admin token</label><input id="admin-token" type="password" autocomplete="off" required /><button class="primary" type="submit">Open dashboard</button></form>
+        <p id="gate-error" class="error" role="alert" hidden></p>
+      </section>
       <section id="admin-dashboard" hidden>
-        <div class="admin-grid">
-          <section class="admin-card"><h2>Activity</h2><div id="admin-stats" class="stat-grid"></div></section>
-          <section class="admin-card"><h2>Reports to review</h2><div id="admin-reports"></div></section>
-          <section class="admin-card"><h2>Route notes to review</h2><div id="admin-updates"></div></section>
-          <section class="admin-card"><h2>Visible trips</h2><div id="admin-trips"></div></section>
-        </div>
+        <div class="intro"><p id="section-description"></p><div class="section-tools"><input id="list-search" type="search" placeholder="Search this section" aria-label="Search this section" /><select id="list-filter" aria-label="Filter status"></select></div></div>
+        <div id="section-content"></div>
       </section>
     </main>
-  </body>
+  </div>
+</body>
 </html>

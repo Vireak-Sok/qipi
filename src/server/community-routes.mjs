@@ -1,11 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { routeById, routes } from "../routes.mjs";
 import { HttpError, body, createResponder } from "./http.mjs";
-import { admin } from "./security.mjs";
 import { text, optionalText, choice, dateField } from "./validation.mjs";
-import { publicTrip, findTrip, addEvent } from "./trips.mjs";
+import { findTrip, addEvent } from "./trips.mjs";
 
-export async function handleCommunityRoutes({ req, res, path, method, store, userFor, adminToken }) {
+export async function handleCommunityRoutes({ req, res, path, method, store, userFor }) {
   const respond = createResponder(res);
   if (path === "/api/routes" && method === "GET") return respond(200, { routes });
 
@@ -55,54 +54,6 @@ export async function handleCommunityRoutes({ req, res, path, method, store, use
     };
     await store.mutate((current) => { current.reports.push(report); });
     return respond(201, { id: report.id, status: report.status });
-  }
-
-  if (path === "/api/admin/overview" && method === "GET") {
-    admin(req, adminToken);
-    const data = await store.read();
-    const eventCounts = Object.fromEntries(
-      [...new Set(data.events.map((event) => event.type))].map((type) => [type, data.events.filter((event) => event.type === type).length])
-    );
-    return respond(200, {
-      reports: data.reports.filter((report) => report.status === "pending"),
-      updates: data.routeUpdates.filter((update) => update.status === "pending"),
-      trips: data.trips.filter((trip) => !trip.hidden).map((trip) => publicTrip(trip, data)),
-      eventCounts
-    });
-  }
-
-  const adminReportMatch = /^\/api\/admin\/reports\/([0-9a-f-]+)\/resolve$/.exec(path);
-  if (adminReportMatch && method === "POST") {
-    admin(req, adminToken);
-    await store.mutate((data) => {
-      const report = data.reports.find((item) => item.id === adminReportMatch[1]);
-      if (!report) throw new HttpError(404, "Report not found");
-      report.status = "resolved";
-    });
-    return respond(200, { ok: true });
-  }
-
-  const adminUpdateMatch = /^\/api\/admin\/updates\/([0-9a-f-]+)\/decision$/.exec(path);
-  if (adminUpdateMatch && method === "POST") {
-    admin(req, adminToken);
-    const input = await body(req);
-    const decision = choice(input.decision, "decision", ["approved", "rejected"]);
-    await store.mutate((data) => {
-      const update = data.routeUpdates.find((item) => item.id === adminUpdateMatch[1]);
-      if (!update) throw new HttpError(404, "Update not found");
-      update.status = decision;
-    });
-    return respond(200, { ok: true });
-  }
-
-  const adminTripMatch = /^\/api\/admin\/trips\/([0-9a-f-]+)\/hide$/.exec(path);
-  if (adminTripMatch && method === "POST") {
-    admin(req, adminToken);
-    await store.mutate((data) => {
-      const trip = findTrip(data, adminTripMatch[1], { includeHidden: true });
-      trip.hidden = true;
-    });
-    return respond(200, { ok: true });
   }
 
   if (path === "/api/events" && method === "POST") {

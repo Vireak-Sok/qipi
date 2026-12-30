@@ -91,6 +91,13 @@ try {
   assert.ok(ready, "Production server did not become ready. " + output);
   const health = await (await fetch(base + "/api/health")).json();
   assert.equal(health.storage, "supabase");
+  for (const asset of ["/admin.html", "/admin.js", "/admin.css"]) {
+    const response = await fetch(base + asset);
+    assert.equal(response.status, 200, `Admin asset ${asset}`);
+    assert.ok((await response.text()).length > 100, `Admin asset ${asset} has content`);
+  }
+  const adminWithoutCredentials = await fetch(base + "/api/admin/dashboard");
+  assert.ok(adminWithoutCredentials.status >= 400, "Admin data must require credentials");
   const config = await (await fetch(base + "/api/config")).json();
   assert.equal(config.authEnabled, true);
   assert.equal(config.supabaseUrl, supabaseUrl);

@@ -27,13 +27,13 @@ This repository includes a **local-only** Supabase Auth test number. It does not
 
 Use `pnpm supabase:stop` to stop the local stack. The local config includes a dummy SMS-provider placeholder so Supabase Auth accepts test OTP requests; do not run `supabase config push` with this test configuration. Live phone verification still needs a real SMS provider configured for the hosted Supabase project.
 
-To enable the moderation page, start the server with a private admin token:
+To enable the admin dashboard, set a private admin token or an allowlist of Supabase Auth user UUIDs:
 
 ```bash
 QIPI_ADMIN_TOKEN='choose-a-long-random-secret' npm run dev
 ```
 
-Then open [http://127.0.0.1:4173/admin.html](http://127.0.0.1:4173/admin.html) and enter that token. Do not expose a token in a public repository or share it with travelers.
+Then open [http://127.0.0.1:4173/admin.html](http://127.0.0.1:4173/admin.html). For individual admin sign-in, set `QIPI_ADMIN_USER_IDS` to the comma-separated UUIDs shown in Supabase Authentication → Users. Admin users sign in with their existing Qipi credentials. A private token remains available for recovery, but do not expose it in a public repository or share it with travelers.
 
 Run the regression tests and production checks:
 
@@ -52,10 +52,10 @@ The production check starts the actual built Next.js server against disposable, 
 3. Run [0003_qipi_chat.sql](supabase/migrations/0003_qipi_chat.sql) and [0004_qipi_safety.sql](supabase/migrations/0004_qipi_safety.sql) in the SQL Editor. The Safety migration creates private tables for trusted contacts, temporary sharing sessions, and check-ins.
 4. In Supabase, copy the **Project URL**, **publishable API key** (`sb_publishable_...`), and create a **secret API key** (`sb_secret_...`). The publishable key is returned to the browser for Supabase Auth and Storage uploads; the secret key must stay on the server. Both use the `apikey` header, while signed-in user JWTs use `Authorization` ([Supabase API keys](https://supabase.com/docs/guides/getting-started/api-keys)).
 5. Import this GitHub repository into Vercel with the **Next.js** framework preset and the repository root as the Root Directory. Use Node.js **24.x**, `pnpm build` as the build command, and the framework's default output directory. Vercel builds the Next.js App Router pages and API route handlers.
-6. In Vercel project settings, set `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `SUPABASE_PUBLISHABLE_KEY` for Production and Preview, pointing each environment at its intended project. Set `QIPI_ADMIN_TOKEN` if you want the moderation page. Redeploy after adding variables. The CSP derives its allowed Supabase origin from `SUPABASE_URL`; no project URL is hardcoded.
+6. In Vercel project settings, set `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `SUPABASE_PUBLISHABLE_KEY` for Production and Preview, pointing each environment at its intended project. Set `QIPI_ADMIN_USER_IDS` for individual admin sign-in and optionally `QIPI_ADMIN_TOKEN` as a recovery method. Redeploy after adding variables. The CSP derives its allowed Supabase origin from `SUPABASE_URL`; no project URL is hardcoded.
 7. In Supabase Authentication → URL Configuration, set the Site URL and an allowed redirect URL to `https://qipi.vercel.app/`. Enable the Phone provider and phone confirmations, then configure a real SMS provider for hosted signups ([Supabase phone sign-in setup](https://supabase.com/docs/guides/auth/phone-login)). Keep the Email provider enabled for existing email accounts. New accounts verify by phone OTP, not email confirmation.
 8. Optionally set `MAPTILER_PUBLIC_KEY` and `OPENROUTESERVICE_API_KEY` in Vercel for destination search and in-app driving directions. Restrict the MapTiler key to Qipi domains; it is public in `/api/config`. Keep the openrouteservice key server-side. MapTiler's free tier is for development or noncommercial use; a commercial production deployment needs an appropriate plan. Without these keys, Safety shows the current position on an OpenStreetMap pilot embed and links to external destination search.
-9. Open the Vercel URL and check `/api/health` for `"storage":"supabase"`, then create an account with a phone number and SMS code, post a test story, and submit a join request from a second account. Check `/admin.html` with your admin token if configured.
+9. Open the Vercel URL and check `/api/health` for `"storage":"supabase"`, then create an account with a phone number and SMS code, post a test story, and submit a join request from a second account. Check `/admin.html` with an allowed account or your private token.
 
 Use [.env.example](.env.example) as a list of environment variable names. Never commit real keys or prefix the secret/admin variables with `NEXT_PUBLIC_`. Only the publishable key and project URL are returned to the browser. Vercel API and media handlers fail with a service error when configuration is incomplete; they never fall back to writing a local JSON file. Existing projects with both migrations already applied do not need a database migration for this refactor.
 
@@ -71,7 +71,7 @@ Use [.env.example](.env.example) as a list of environment variable names. Never 
 - A Safety area with Cambodia emergency call links, private trusted contacts, check-ins, and revocable 15/30/60-minute live location links. A member can send an active location link to an existing Qipi conversation. Location updates require an open, visible browser tab, GPS permission, and connectivity. Qipi does not dispatch emergency responders or automatically alert contacts.
 - Destination search through MapTiler and driving instructions through openrouteservice when configured. The destination map uses OpenStreetMap's pilot embed and links to an interactive route map. There is no offline or background turn-by-turn navigation.
 - Search results and filters, removable recent-search history, and saved posts in the owner's profile tab. Guest saves stay on the device and are imported to the signed-in account at sign-in.
-- Reporting and a small moderation dashboard for route notes, reports, and trip hiding.
+- An admin dashboard for public posts, comments, member access, reports, route notes, join request status, quiz question drafts, and an admin action log. It uses the existing `qipi_state` JSONB row, so no new database or migration is needed for the dashboard. Admins cannot read private chats, trusted contacts, or live locations here. Quiz questions are only a bank for a future daily quiz: the player, qualification rules, and prize draw are not built or live.
 - Local file-backed demo data in `data/store.json`, created automatically on first run. On Vercel, the same API uses the Supabase row instead of the local file.
 
 The app uses Next.js App Router with JavaScript, React, Tailwind CSS, and a Node.js API runtime. The browser controllers retain the current DOM-based interface inside a React page shell. Supabase remains the shared store in deployed instances, while the local JSON file is available for development. Route guides are planning ideas, not live road, weather, price, or safety information. Travelers should check current conditions before departure.

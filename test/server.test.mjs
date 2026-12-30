@@ -272,3 +272,45 @@ test("route notes require moderation, and reports can be resolved", async () => 
     assert.equal(resolved.body.reports.length, 0);
   } finally { await app.close(); }
 });
+
+test("admin dashboard controls public posts and comments without exposing private data", async () => {
+  const adminId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const memberId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const users = {
+    "admin-session": { id: adminId, displayName: "Admin", email: "admin@example.test" },
+    "member-session": { id: memberId, displayName: "Member", email: "member@example.test" }
+  };
+  const app = await fixture({
+    config: { adminUserIds: [adminId] },
+    authVerifier: { verify: async (token) => users[token] || null }
+  });
+  const owner = { authorization: "Bearer member-session" };
+  const moderator = { authorization: "Bearer admin-session" };
+  try {
+    assert.equal((await app.request("/api/me", "GET", undefined, owner)).status, 200);
+    const created = await app.request("/api/trips", "POST", {
+      kind: "story", title: "Morning in Kampot", destination: "Kampot", notes: "A quiet walk by the river.", hostName: "Member"
+    }, owner);
+    assert.equal(created.status, 201);
+    const tripId = created.body.trip.id;
+    const comment = await app.request(`/api/trips/${tripId}/comments`, "POST", { body: "Lovely place" }, owner);
+    assert.equal(comment.status, 201);
+    const commentId = comment.body.comment.id;
+    assert.equal((await app.request("/api/admin/dashboard", "GET", undefined, owner)).status, 403);
+    const before = await app.request("/api/admin/dashboard", "GET", undefined, moderator);
+    assert.equal(before.status, 200);
+    assert.equal(before.body.posts[0].id, tripId);
+    assert.equal(before.body.people[0].id, memberId);
+    assert.equal(JSON.stringify(before.body).includes("member@example.test"), false);
+    assert.equal((await app.request(`/api/admin/comments/${commentId}/visibility`, "POST", { hidden: true }, moderator)).status, 200);
+    assert.equal((await app.request(`/api/trips/${tripId}/comments`)).body.commentsCount, 0);
+    assert.equal((await app.request(`/api/admin/posts/${tripId}/visibility`, "POST", { hidden: true }, moderator)).status, 200);
+    assert.equal((await app.request(`/api/trips/${tripId}`)).status, 404);
+    assert.equal((await app.request(`/api/admin/posts/${tripId}/visibility`, "POST", { hidden: false }, moderator)).status, 200);
+    assert.equal((await app.request(`/api/trips/${tripId}`)).status, 200);
+    const after = await app.request("/api/admin/dashboard", "GET", undefined, moderator);
+    assert.equal(after.body.audit.length, 3);
+    assert.equal((await app.request(`/api/admin/people/${memberId}/status`, "POST", { suspended: true }, moderator)).status, 200);
+    assert.equal((await app.request("/api/me", "GET", undefined, owner)).status, 403);
+  } finally { await app.close(); }
+});

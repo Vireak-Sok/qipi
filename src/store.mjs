@@ -2,7 +2,7 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { randomUUID } from "node:crypto";
 
-const emptyStore = () => ({ trips: [], joinRequests: [], routeUpdates: [], reports: [], events: [], likes: [], follows: [], bookmarks: [], media: [], notifications: [], comments: [] });
+const emptyStore = () => ({ trips: [], joinRequests: [], routeUpdates: [], reports: [], events: [], likes: [], follows: [], bookmarks: [], media: [], notifications: [], comments: [], adminAudit: [], quizQuestions: [], accountFlags: [] });
 
 function validateStore(data) {
   if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Store data is missing or invalid");
@@ -21,6 +21,10 @@ function validateStore(data) {
   if (!Array.isArray(data.notifications)) throw new Error("Store field notifications is missing or invalid");
   if (data.comments === undefined) data.comments = [];
   if (!Array.isArray(data.comments)) throw new Error("Store field comments is missing or invalid");
+  for (const key of ["adminAudit", "quizQuestions", "accountFlags"]) {
+    if (data[key] === undefined) data[key] = [];
+    if (!Array.isArray(data[key])) throw new Error(`Store field ${key} is missing or invalid`);
+  }
   return data;
 }
 
